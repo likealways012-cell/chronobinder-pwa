@@ -1,0 +1,83 @@
+{
+  "name": "ChronoBinder — 바인더 오거나이저",
+  "short_name": "ChronoBinder",
+  "version": "1.9.0",
+  "description": "갤럭시 탭 & iPad 1D2P 양면 7공 바인더 · 스마트폰 1D1P 프랭클린 하이브리드 오거나이저 v1.9 (Google Drive 클라우드 백업 · Google 캘린더 · Google Tasks 양방향 동기화, Gemini AI 일정·업무 제안, S Pen 사이드 버튼 & Apple Pencil 원형 퀵 팔레트, 홈 화면 위젯 & 결제문자 자동 가계부 지원)",
+  "lang": "ko-KR",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#261712",
+  "theme_color": "#3B261C",
+  "categories": ["productivity", "finance", "lifestyle", "business"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "위젯 스튜디오 · iPad/iPhone 홈화면 위젯",
+      "short_name": "위젯 스튜디오",
+      "description": "오늘 일정·ABC 할 일 5종 라이브 위젯 미리보기 및 무료 Scriptable 위젯 설정을 엽니다.",
+      "url": "./index.html?action=widgetStudio",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "스마트 가계부 · 결제문자 자동분류",
+      "short_name": "스마트 가계부",
+      "description": "카드·은행 결제 및 이체 문자를 자동 분류해 가계부에 기록합니다.",
+      "url": "./index.html?section=ledger",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "오늘 데일리 & A업무 추가",
+      "short_name": "오늘 A업무",
+      "description": "오늘의 데일리 속지를 열고 A그룹 핵심 업무를 바로 추가합니다.",
+      "url": "./index.html?action=quickTask",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "주간 나침반 대시보드",
+      "short_name": "주간 나침반",
+      "description": "이번 주 달성률, A그룹 완수율, 7일 밸런스와 지출 합계를 확인합니다.",
+      "url": "./index.html?section=weekly",
+      "icons": [
+        {
+          "src": "./icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
+}
