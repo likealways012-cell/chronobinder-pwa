@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ChronoBinder">
   <meta name="theme-color" id="meta-theme-color" content="#3B261C">
-  <meta name="description" content="ChronoBinder v2.0 — 갤럭시 탭 & iPad 1D2P 오리지널 2단 병렬 양면 7공 바인더 · 스마트폰 1D1P 프랭클린 하이브리드 오프라인 오거나이저 (Google Drive 클라우드 백업 · Google 캘린더 · Google Tasks 양방향 동기화 · Gemini AI 일정 제안 · S Pen & Apple Pencil 원형 퀵 팔레트 · 홈 화면 위젯 · 결제문자 자동 가계부)">
-  <title>ChronoBinder — 바인더 오거나이저 v2.0</title>
+  <meta name="description" content="ChronoBinder v2.1 — 4K·iPad 1D2P 오리지널 2단 병렬 풀하이트 바인더 · 스마트폰 1D1P 프랭클린 하이브리드 오프라인 오거나이저 (선택형 iCloud·Google 달력 오버레이 · Google Drive 클라우드 백업 · Google 캘린더/Tasks 동기화 · Gemini AI 일정 제안 · Apple Pencil & S Pen 원형 퀵 팔레트 · 위젯 · 가계부)">
+  <title>ChronoBinder — 바인더 오거나이저 v2.1</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="./icon.svg">
@@ -193,6 +193,9 @@
       flex: 1; min-width: 0; height: 100%; overflow-y: auto;
       padding: 16px 18px 24px; background: var(--paper-ivory);
       -webkit-overflow-scrolling: touch;
+    }
+    .binder-page.binder-page-fill {
+      display: flex; flex-direction: column;
     }
     .binder-spine {
       width: 34px; flex-shrink: 0; position: relative;
@@ -528,9 +531,37 @@
       position: relative; width: 100%; height: 320px; touch-action: none;
     }
     .pencil-canvas-wrap.tall { height: 460px; }
+    .pencil-canvas-wrap.fill-canvas { height: 100%; min-height: 280px; flex: 1 1 auto; }
+    .pencil-canvas-wrap.fill-canvas.tall { height: 100%; min-height: 360px; flex: 1 1 auto; }
     .pencil-canvas {
       position: absolute; inset: 0; width: 100%; height: 100%; display: block;
       touch-action: none; cursor: crosshair;
+    }
+    .hybrid-record-fill {
+      flex: 1 0 auto; display: flex; flex-direction: column; min-height: 0;
+    }
+    .hybrid-surface-split {
+      flex: 1 0 156px; display: flex; flex-direction: column; margin-bottom: 10px;
+    }
+    .hybrid-surface-text-only {
+      flex: 1 0 360px; display: flex; flex-direction: column; margin-bottom: 10px;
+    }
+    .hybrid-surface-canvas {
+      flex: 2.35 0 320px; display: flex; flex-direction: column; margin-bottom: 12px;
+    }
+    .hybrid-surface-canvas.pen-only {
+      flex: 1 0 440px;
+    }
+    .hybrid-surface-split .note-textarea,
+    .hybrid-surface-text-only .note-textarea,
+    .subpage-fill-surface .note-textarea {
+      flex: 1 1 auto; height: 100%; min-height: 150px; resize: none;
+    }
+    .subpage-col-fill {
+      display: flex; flex-direction: column;
+    }
+    .subpage-fill-surface {
+      flex: 1 0 320px; display: flex; flex-direction: column; min-height: 0;
     }
 
     /* Monthly Calendar, Weekly Compass, Mission & Sync Grids */
@@ -984,11 +1015,47 @@
     .compact-col-list .task-title-input { font-size: 12px; }
     .compact-col-list .mini-act-btn { min-width: 22px; height: 24px; padding: 0 3px; font-size: 10.5px; }
 
-    .compact-timeline .hour-slot { min-height: 24px; }
-    .compact-timeline .hour-label { width: 40px; padding: 4px 4px 2px; font-size: 10px; }
-    .compact-timeline .hour-events { padding: 2px 4px; gap: 2px; }
+    .sched-panel-compact-fill {
+      flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0;
+    }
+    .timeline-box.compact-timeline {
+      flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0;
+    }
+    .compact-timeline .hour-slot {
+      flex: 1 0 25px; min-height: 25px; align-items: stretch;
+    }
+    .compact-timeline .hour-label { width: 40px; padding: 4px 4px 2px; font-size: 10px; display: flex; align-items: flex-start; }
+    .compact-timeline .hour-events { padding: 2px 4px; gap: 2px; justify-content: center; }
     .compact-timeline .appt-chip { padding: 2px 5px; font-size: 11px; border-radius: 4px; }
     .compact-timeline .mini-act-btn { min-width: 20px; height: 20px; font-size: 10px; }
+
+    .ext-allday-strip {
+      display: flex; flex-direction: column; gap: 3px; margin-bottom: 5px; flex-shrink: 0;
+    }
+    .ext-allday-item {
+      display: flex; align-items: center; gap: 5px; padding: 3px 6px;
+      border-radius: 5px; font-size: 11px; border: 1px dashed var(--divider-line);
+      background: var(--card-surface);
+    }
+    .ext-overlay-chip {
+      display: flex; align-items: center; gap: 5px; padding: 2px 6px; border-radius: 5px;
+      border: 1px dashed color-mix(in srgb, var(--cal-color, var(--accent-forest)) 55%, transparent);
+      background: color-mix(in srgb, var(--cal-color, var(--accent-forest)) 11%, transparent);
+      font-size: 11px; line-height: 1.3;
+    }
+    .ext-cal-dot {
+      width: 6.5px; height: 6.5px; border-radius: 50%; flex-shrink: 0;
+      background: var(--cal-color, var(--accent-forest));
+    }
+    .ext-cal-tag {
+      font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 3px;
+      color: var(--cal-color, var(--accent-forest));
+      background: color-mix(in srgb, var(--cal-color, var(--accent-forest)) 14%, transparent);
+      flex-shrink: 0; max-width: 78px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .mini-month-day { flex-direction: column; gap: 0; line-height: 1; height: 19px; }
+    .mini-cal-dot-row { display: flex; gap: 2px; justify-content: center; height: 3px; margin-top: 1px; }
+    .mini-cal-dot { width: 3px; height: 3px; border-radius: 50%; }
 
     .remember-box {
       display: flex; flex-direction: column; border-radius: 7px;
@@ -1227,12 +1294,13 @@
   </style>
 </head>
 <body>
-  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">ChronoBinder 하이브리드 바인더 오거나이저 v2.0</h1>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">ChronoBinder 하이브리드 바인더 오거나이저 v2.1</h1>
   <div id="app"></div>
   <div id="sheet-root"></div>
   <div id="toast-root"></div>
   <input type="file" id="json-import-input" accept=".json,application/json" style="display:none">
   <input type="file" id="ics-import-input" accept=".ics,text/calendar,text/plain" style="display:none">
+  <input type="file" id="calendar-layer-ics-input" accept=".ics,text/calendar,text/plain" multiple style="display:none">
   <script>
   (() => {
     "use strict";
@@ -2124,7 +2192,7 @@
       }
     }
 
-    /* ================= 5. Starter Database & Timestamp Conflict-Free Merge (v2.0 Schema v3) ================= */
+    /* ================= 5. Starter Database & Timestamp Conflict-Free Merge (v2.1 Schema v3) ================= */
     function makeStarterDatabase(anchorDate) {
       const tKey = dateKey(anchorDate);
       const mKey = monthKey(anchorDate);
@@ -2270,9 +2338,61 @@
         deletedTaskIDs: {},
         deletedAppointmentIDs: {},
         deletedGoalIDs: {},
+        calendarLayersEnabled: true,
+        calendarLayers: [],
+        deletedCalendarLayerIDs: {},
         merchantCategoryRules: {},
         lastModified: seedIso
       };
+    }
+
+    const CALENDAR_LAYER_COLORS = ["#2D6A4F", "#1E4B8F", "#8B2635", "#B45309", "#6D28D9", "#0F766E"];
+
+    function normalizeCalendarLayers(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      const out = [];
+      const seenIds = new Set();
+      rawList.forEach((layer, idx) => {
+        if (!layer || typeof layer !== "object") return;
+        const id = typeof layer.id === "string" && layer.id.trim() ? normId(layer.id.trim()) : uuidv4();
+        if (seenIds.has(id)) return;
+        seenIds.add(id);
+        const rawSrc = String(layer.source || "icloud-ics");
+        const source = ["icloud-ics", "google-cal", "custom"].includes(rawSrc) ? rawSrc : "icloud-ics";
+        const fallbackColor = CALENDAR_LAYER_COLORS[idx % CALENDAR_LAYER_COLORS.length];
+        const color = /^#[0-9A-Fa-f]{6}$/.test(String(layer.color || "").trim())
+          ? String(layer.color).trim().toUpperCase()
+          : fallbackColor;
+        const cleanEventsByDate = {};
+        if (layer.eventsByDate && typeof layer.eventsByDate === "object") {
+          for (const [dKey, evList] of Object.entries(layer.eventsByDate)) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dKey) || !Array.isArray(evList)) continue;
+            const cleanEvs = evList
+              .filter(ev => ev && typeof ev === "object" && String(ev.title || "").trim())
+              .map(ev => ({
+                id: typeof ev.id === "string" && ev.id ? String(ev.id) : uuidv4(),
+                title: String(ev.title || "").trim(),
+                location: typeof ev.location === "string" ? ev.location.trim() : "",
+                startHour: Math.max(0, Math.min(23, Number(ev.startHour) || 9)),
+                startMinute: Math.max(0, Math.min(59, Number(ev.startMinute) || 0)),
+                durationMinutes: Math.max(15, Math.min(720, Number(ev.durationMinutes) || 60)),
+                isAllDay: !!ev.isAllDay
+              }));
+            if (cleanEvs.length > 0) cleanEventsByDate[dKey] = cleanEvs;
+          }
+        }
+        out.push({
+          id,
+          name: String(layer.name || "내 달력").trim() || "내 달력",
+          source,
+          color,
+          visible: layer.visible !== false,
+          googleCalendarId: typeof layer.googleCalendarId === "string" ? layer.googleCalendarId : null,
+          eventsByDate: cleanEventsByDate,
+          updatedAt: layer.updatedAt || isoNow()
+        });
+      });
+      return out;
     }
 
     function tsVal(iso) {
@@ -2339,6 +2459,9 @@
         deletedTaskIDs: normalizeTombstoneMap(raw.deletedTaskIDs),
         deletedAppointmentIDs: normalizeTombstoneMap(raw.deletedAppointmentIDs),
         deletedGoalIDs: normalizeTombstoneMap(raw.deletedGoalIDs),
+        calendarLayersEnabled: typeof raw.calendarLayersEnabled === "boolean" ? raw.calendarLayersEnabled : true,
+        calendarLayers: normalizeCalendarLayers(raw.calendarLayers),
+        deletedCalendarLayerIDs: normalizeTombstoneMap(raw.deletedCalendarLayerIDs),
         merchantCategoryRules: cleanRules,
         lastModified: raw.lastModified || isoNow()
       };
@@ -2456,12 +2579,14 @@
       const combinedDeletedTasks = mergeTombstoneMaps(local.deletedTaskIDs, remote.deletedTaskIDs);
       const combinedDeletedAppts = mergeTombstoneMaps(local.deletedAppointmentIDs, remote.deletedAppointmentIDs);
       const combinedDeletedGoals = mergeTombstoneMaps(local.deletedGoalIDs, remote.deletedGoalIDs);
+      const combinedDeletedCalLayers = mergeTombstoneMaps(local.deletedCalendarLayerIDs, remote.deletedCalendarLayerIDs);
 
       res.deletedSubPageIDs = combinedDeletedSubs;
       res.deletedLedgerIDs = combinedDeletedLedger;
       res.deletedTaskIDs = combinedDeletedTasks;
       res.deletedAppointmentIDs = combinedDeletedAppts;
       res.deletedGoalIDs = combinedDeletedGoals;
+      res.deletedCalendarLayerIDs = combinedDeletedCalLayers;
 
       // Merge DailyPlans per-task, per-appointment, and independent drawing/webStrokes timestamps
       const allDateKeys = new Set([...Object.keys(local.dailyPlans), ...Object.keys(remote.dailyPlans)]);
@@ -2614,6 +2739,27 @@
           };
         }
       }
+
+      const layerById = new Map();
+      for (const layer of (local.calendarLayers || [])) {
+        if (!layer || !layer.id) continue;
+        layerById.set(normId(layer.id), layer);
+      }
+      for (const layer of (remote.calendarLayers || [])) {
+        if (!layer || !layer.id) continue;
+        const lk = normId(layer.id);
+        const ex = layerById.get(lk);
+        if (!ex || tsVal(layer.updatedAt) > tsVal(ex.updatedAt)) {
+          layerById.set(lk, layer);
+        }
+      }
+      res.calendarLayers = Array.from(layerById.values()).filter(layer => {
+        const delT = combinedDeletedCalLayers[normId(layer.id)];
+        return !delT || tsVal(layer.updatedAt) > tsVal(delT);
+      });
+      res.calendarLayersEnabled = tsVal(remote.lastModified) > tsVal(local.lastModified)
+        ? (typeof remote.calendarLayersEnabled === "boolean" ? remote.calendarLayersEnabled : true)
+        : (typeof local.calendarLayersEnabled === "boolean" ? local.calendarLayersEnabled : true);
 
       res.lastModified = tsVal(remote.lastModified) > tsVal(local.lastModified) ? remote.lastModified : local.lastModified;
       return res;
@@ -3625,7 +3771,7 @@
       showToast("Google 계정 연결을 해제했습니다.");
     }
 
-    /* ================= 8.85 🌐 v2.0 Google Ecosystem Sync Hub (Drive · Calendar · Tasks) ================= */
+    /* ================= 8.85 🌐 v2.1 Google Ecosystem Sync Hub (Drive · Calendar · Tasks) ================= */
     function requireGoogleTokenOrPrompt(featureLabel) {
       const token = getValidGoogleAccessTokenWeb();
       if (token) return token;
@@ -4932,7 +5078,7 @@
       const lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//ChronoBinder//Hybrid Organizer v2.0//KO",
+        "PRODID:-//ChronoBinder//Hybrid Organizer v2.1//KO",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         "X-WR-CALNAME:ChronoBinder 바인더 일정·할일",
@@ -5192,6 +5338,457 @@
       return { importedEvents, importedTodos };
     }
 
+    /* ================= 8.95 Selectable iCloud (.ics) & Google Calendar Layer Overlay ================= */
+    function parseIcsToCalendarLayerObject(rawIcs, fallbackFileName, colorIdx = 0) {
+      const unfolded = String(rawIcs || "").replace(/\r\n?/g, "\n").replace(/\n[ \t]/g, "");
+      if (!unfolded.includes("BEGIN:VCALENDAR") && !unfolded.includes("BEGIN:VEVENT")) {
+        return null;
+      }
+      const lines = unfolded.split("\n").map(l => l.trim()).filter(Boolean);
+      let calName = "";
+      let calColor = "";
+      let mode = null;
+      let buf = [];
+      let inHeader = true;
+      const eventsByDate = {};
+      let totalEvents = 0;
+
+      for (const ln of lines) {
+        const upper = ln.toUpperCase();
+        if (upper === "BEGIN:VEVENT") {
+          inHeader = false;
+          mode = "VEVENT";
+          buf = [];
+          continue;
+        }
+        if (upper === "BEGIN:VTODO" || upper === "BEGIN:VTIMEZONE" || upper === "BEGIN:VALARM") {
+          inHeader = false;
+          mode = "SKIP";
+          buf = [];
+          continue;
+        }
+        if (inHeader) {
+          const colonIdx = ln.indexOf(":");
+          if (colonIdx > 0) {
+            const k = ln.slice(0, colonIdx).split(";")[0].trim().toUpperCase();
+            const v = ln.slice(colonIdx + 1).trim();
+            if (k === "X-WR-CALNAME" && !calName) calName = unescapeIcsText(v).trim();
+            if ((k === "X-APPLE-CALENDAR-COLOR" || k === "COLOR") && !calColor) {
+              const hexM = /#([0-9A-Fa-f]{6})/.exec(v);
+              if (hexM) calColor = `#${hexM[1].toUpperCase()}`;
+            }
+          }
+          continue;
+        }
+        if (upper === "END:VEVENT" && mode === "VEVENT") {
+          const props = parseIcsComponentProps(buf);
+          const summary = unescapeIcsText(props.SUMMARY || "").trim();
+          const dtStartInfo = parseIcsDateValue(props.DTSTART);
+          if (summary && dtStartInfo) {
+            const loc = unescapeIcsText(props.LOCATION || "").trim();
+            const uid = props.UID || uuidv4();
+            const dtEndInfo = parseIcsDateValue(props.DTEND);
+            if (!dtStartInfo.hasTime) {
+              let spanDays = 1;
+              if (dtEndInfo) {
+                const diffD = Math.round((dtEndInfo.date.getTime() - dtStartInfo.date.getTime()) / 86400000);
+                if (diffD >= 1) spanDays = Math.min(45, diffD);
+              }
+              for (let offset = 0; offset < spanDays; offset++) {
+                const dayDate = clampDate(new Date(
+                  dtStartInfo.date.getFullYear(),
+                  dtStartInfo.date.getMonth(),
+                  dtStartInfo.date.getDate() + offset,
+                  12, 0, 0
+                ));
+                const dKey = dateKey(dayDate);
+                if (!eventsByDate[dKey]) eventsByDate[dKey] = [];
+                eventsByDate[dKey].push({
+                  id: `${uid}_${dKey}_allday`,
+                  title: summary,
+                  location: loc,
+                  startHour: 6,
+                  startMinute: 0,
+                  durationMinutes: 60,
+                  isAllDay: true
+                });
+                totalEvents++;
+              }
+            } else {
+              const dKey = dateKey(clampDate(dtStartInfo.date));
+              const startHour = Math.max(0, Math.min(23, dtStartInfo.date.getHours()));
+              const startMinute = Math.max(0, Math.min(59, dtStartInfo.date.getMinutes()));
+              let durationMinutes = 60;
+              if (dtEndInfo && dtStartInfo.hasTime) {
+                const diffMin = Math.round((dtEndInfo.date.getTime() - dtStartInfo.date.getTime()) / 60000);
+                if (diffMin >= 15 && diffMin <= 720) durationMinutes = diffMin;
+              } else if (props.DURATION) {
+                const hM = /(\d+)H/i.exec(props.DURATION);
+                const mM = /(\d+)M/i.exec(props.DURATION);
+                const dur = (hM ? Number(hM[1]) * 60 : 0) + (mM ? Number(mM[1]) : 0);
+                if (dur >= 15 && dur <= 720) durationMinutes = dur;
+              }
+              if (!eventsByDate[dKey]) eventsByDate[dKey] = [];
+              eventsByDate[dKey].push({
+                id: `${uid}_${dKey}`,
+                title: summary,
+                location: loc,
+                startHour,
+                startMinute,
+                durationMinutes,
+                isAllDay: false
+              });
+              totalEvents++;
+            }
+          }
+          mode = null;
+          buf = [];
+          continue;
+        }
+        if ((upper === "END:VTODO" || upper === "END:VTIMEZONE" || upper === "END:VALARM") && mode === "SKIP") {
+          mode = null;
+          buf = [];
+          continue;
+        }
+        if (mode === "VEVENT") buf.push(ln);
+      }
+
+      const cleanFallback = String(fallbackFileName || "").replace(/\.ics$/i, "").trim();
+      const name = calName || cleanFallback || "iCloud 달력";
+      const color = calColor || CALENDAR_LAYER_COLORS[colorIdx % CALENDAR_LAYER_COLORS.length];
+      return { name, source: "icloud-ics", color, eventsByDate, totalEvents };
+    }
+
+    function readFileAsTextAsync(file) {
+      if (file && typeof file.text === "function") return file.text();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsText(file, "utf-8");
+      });
+    }
+
+    async function importIcsCalendarLayerFiles(fileList) {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (files.length === 0) return { addedLayers: 0, totalEvents: 0 };
+      if (!Array.isArray(state.database.calendarLayers)) state.database.calendarLayers = [];
+      if (!state.database.deletedCalendarLayerIDs) state.database.deletedCalendarLayerIDs = {};
+
+      let addedLayers = 0;
+      let totalEvents = 0;
+      const nowIso = isoNow();
+
+      const contents = await Promise.all(files.map(async f => ({
+        name: f.name || "iCloud.ics",
+        text: await readFileAsTextAsync(f).catch(() => "")
+      })));
+
+      contents.forEach((entry, idx) => {
+        const baseColorIdx = state.database.calendarLayers.length + idx;
+        const parsed = parseIcsToCalendarLayerObject(entry.text, entry.name, baseColorIdx);
+        if (!parsed) return;
+        const existing = state.database.calendarLayers.find(
+          l => l.source === "icloud-ics" && l.name.toLowerCase() === parsed.name.toLowerCase()
+        );
+        if (existing) {
+          existing.eventsByDate = parsed.eventsByDate;
+          existing.visible = true;
+          existing.updatedAt = nowIso;
+          delete state.database.deletedCalendarLayerIDs[normId(existing.id)];
+        } else {
+          state.database.calendarLayers.push({
+            id: uuidv4(),
+            name: parsed.name,
+            source: "icloud-ics",
+            color: parsed.color,
+            visible: true,
+            googleCalendarId: null,
+            eventsByDate: parsed.eventsByDate,
+            updatedAt: nowIso
+          });
+        }
+        addedLayers++;
+        totalEvents += parsed.totalEvents;
+      });
+
+      if (addedLayers > 0) {
+        state.database.calendarLayersEnabled = true;
+        scheduleSaveDatabase();
+        renderApp();
+        showToast(`☁️ iCloud 달력 ${addedLayers}개(총 ${totalEvents}건 일정)를 표시 레이어에 추가했습니다.`);
+      } else {
+        showToast("유효한 .ics 캘린더 파일에서 일정을 읽지 못했습니다.");
+      }
+      return { addedLayers, totalEvents };
+    }
+
+    async function syncGoogleCalendarListLayers() {
+      if (state.isSyncingGoogleCloud) return;
+      const token = requireGoogleTokenOrPrompt("Google 캘린더 목록 불러오기");
+      if (!token) return;
+
+      state.isSyncingGoogleCloud = true;
+      state.googleCloudStatusText = "☁️ Google 캘린더 목록 및 일정 불러오는 중...";
+      renderApp();
+
+      try {
+        const listResp = await fetch("https://www.googleapis.com/calendar/v3/users/me/calendarList?maxResults=30", {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!listResp.ok) {
+          throw new Error(`Google 캘린더 목록 조회 실패 (HTTP ${listResp.status})`);
+        }
+        const listData = await listResp.json();
+        const calItems = Array.isArray(listData.items) ? listData.items.slice(0, 12) : [];
+
+        const d = state.selectedDate;
+        const winStart = new Date(d.getFullYear(), d.getMonth(), 1 - 10, 0, 0, 0, 0);
+        const winEnd = new Date(d.getFullYear(), d.getMonth() + 1, 14, 23, 59, 59, 999);
+        const nowIso = isoNow();
+        if (!Array.isArray(state.database.calendarLayers)) state.database.calendarLayers = [];
+        if (!state.database.deletedCalendarLayerIDs) state.database.deletedCalendarLayerIDs = {};
+
+        let loadedCals = 0;
+        let totalEvents = 0;
+
+        for (let i = 0; i < calItems.length; i++) {
+          const cal = calItems[i];
+          if (!cal || !cal.id) continue;
+          const params = new URLSearchParams({
+            timeMin: winStart.toISOString(),
+            timeMax: winEnd.toISOString(),
+            singleEvents: "true",
+            orderBy: "startTime",
+            maxResults: "200"
+          });
+          const evResp = await fetch(
+            `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(cal.id)}/events?${params.toString()}`,
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
+          if (!evResp.ok) continue;
+          const evData = await evResp.json();
+          const eventsByDate = {};
+
+          for (const ev of (evData.items || [])) {
+            if (!ev || ev.status === "cancelled") continue;
+            const summary = String(ev.summary || "").trim();
+            if (!summary) continue;
+            const loc = String(ev.location || "").trim();
+            if (ev.start && ev.start.dateTime) {
+              const sd = new Date(ev.start.dateTime);
+              if (Number.isNaN(sd.getTime())) continue;
+              const dk = dateKey(clampDate(sd));
+              let durationMinutes = 60;
+              if (ev.end && ev.end.dateTime) {
+                const ed = new Date(ev.end.dateTime);
+                if (!Number.isNaN(ed.getTime())) {
+                  durationMinutes = Math.max(15, Math.min(720, Math.round((ed.getTime() - sd.getTime()) / 60000)));
+                }
+              }
+              if (!eventsByDate[dk]) eventsByDate[dk] = [];
+              eventsByDate[dk].push({
+                id: `${ev.id || uuidv4()}_${dk}`,
+                title: summary,
+                location: loc,
+                startHour: sd.getHours(),
+                startMinute: sd.getMinutes(),
+                durationMinutes,
+                isAllDay: false
+              });
+              totalEvents++;
+            } else if (ev.start && ev.start.date) {
+              const p = parseDateKey(ev.start.date);
+              if (!p) continue;
+              const dk = dateKey(clampDate(p));
+              if (!eventsByDate[dk]) eventsByDate[dk] = [];
+              eventsByDate[dk].push({
+                id: `${ev.id || uuidv4()}_${dk}_allday`,
+                title: summary,
+                location: loc,
+                startHour: 6,
+                startMinute: 0,
+                durationMinutes: 60,
+                isAllDay: true
+              });
+              totalEvents++;
+            }
+          }
+
+          const existing = state.database.calendarLayers.find(l => l.googleCalendarId === cal.id);
+          const colorHex = /^#[0-9A-Fa-f]{6}$/.test(String(cal.backgroundColor || ""))
+            ? String(cal.backgroundColor).toUpperCase()
+            : CALENDAR_LAYER_COLORS[(state.database.calendarLayers.length + i) % CALENDAR_LAYER_COLORS.length];
+          if (existing) {
+            existing.name = cal.summary || existing.name;
+            existing.color = colorHex;
+            existing.eventsByDate = eventsByDate;
+            existing.updatedAt = nowIso;
+            delete state.database.deletedCalendarLayerIDs[normId(existing.id)];
+          } else {
+            state.database.calendarLayers.push({
+              id: uuidv4(),
+              name: cal.summary || "Google 캘린더",
+              source: "google-cal",
+              color: colorHex,
+              visible: cal.primary !== false && cal.selected !== false,
+              googleCalendarId: cal.id,
+              eventsByDate,
+              updatedAt: nowIso
+            });
+          }
+          loadedCals++;
+        }
+
+        state.database.calendarLayersEnabled = true;
+        state.googleCloudStatusText = `✓ Google 달력 ${loadedCals}개(총 ${totalEvents}건) 레이어 동기화 완료`;
+        scheduleSaveDatabase();
+        showToast(state.googleCloudStatusText);
+      } catch (err) {
+        state.googleCloudStatusText = `Google 달력 목록 불러오기 오류: ${err.message || err}`;
+        showToast(state.googleCloudStatusText);
+      } finally {
+        state.isSyncingGoogleCloud = false;
+        renderApp();
+      }
+    }
+
+    function getVisibleCalendarLayerEvents(dKey, excludeAppts = []) {
+      if (state.database.calendarLayersEnabled === false) return [];
+      const layers = Array.isArray(state.database.calendarLayers) ? state.database.calendarLayers : [];
+      const out = [];
+      for (const layer of layers) {
+        if (!layer || layer.visible === false) continue;
+        const evs = (layer.eventsByDate && Array.isArray(layer.eventsByDate[dKey])) ? layer.eventsByDate[dKey] : [];
+        for (const ev of evs) {
+          if (!ev || !ev.title) continue;
+          if (!ev.isAllDay && Array.isArray(excludeAppts)) {
+            const dup = excludeAppts.some(a =>
+              (a.externalEventID && a.externalEventID === ev.id) ||
+              (Number(a.startHour) === Number(ev.startHour) &&
+                Number(a.startMinute || 0) === Number(ev.startMinute || 0) &&
+                String(a.title || "").trim().toLowerCase() === String(ev.title || "").trim().toLowerCase())
+            );
+            if (dup) continue;
+          }
+          out.push({
+            ...ev,
+            calendarId: layer.id,
+            calendarName: layer.name,
+            color: layer.color || "#2D6A4F"
+          });
+        }
+      }
+      out.sort((a, b) => {
+        if (!!a.isAllDay !== !!b.isAllDay) return a.isAllDay ? -1 : 1;
+        return (a.startHour * 60 + (a.startMinute || 0)) - (b.startHour * 60 + (b.startMinute || 0)) ||
+          String(a.title).localeCompare(String(b.title), "ko");
+      });
+      return out;
+    }
+
+    function toggleCalendarLayersMaster() {
+      state.database.calendarLayersEnabled = state.database.calendarLayersEnabled === false;
+      scheduleSaveDatabase();
+      renderApp();
+    }
+
+    function toggleCalendarLayerVisibility(layerId) {
+      const layer = (state.database.calendarLayers || []).find(l => normId(l.id) === normId(layerId));
+      if (!layer) return;
+      layer.visible = layer.visible === false;
+      layer.updatedAt = isoNow();
+      scheduleSaveDatabase();
+      renderApp();
+    }
+
+    function setAllCalendarLayersVisibility(mode) {
+      const layers = Array.isArray(state.database.calendarLayers) ? state.database.calendarLayers : [];
+      const nowIso = isoNow();
+      for (const layer of layers) {
+        if (mode === "all") layer.visible = true;
+        else if (mode === "none") layer.visible = false;
+        else if (mode === "icloud") layer.visible = layer.source === "icloud-ics";
+        layer.updatedAt = nowIso;
+      }
+      if (mode !== "none") state.database.calendarLayersEnabled = true;
+      scheduleSaveDatabase();
+      renderApp();
+    }
+
+    function setCalendarLayerColor(layerId, hexColor) {
+      const layer = (state.database.calendarLayers || []).find(l => normId(l.id) === normId(layerId));
+      if (!layer || !/^#[0-9A-Fa-f]{6}$/.test(String(hexColor || ""))) return;
+      layer.color = String(hexColor).toUpperCase();
+      layer.updatedAt = isoNow();
+      scheduleSaveDatabase();
+      renderApp();
+    }
+
+    function deleteCalendarLayer(layerId) {
+      const layers = Array.isArray(state.database.calendarLayers) ? state.database.calendarLayers : [];
+      const lk = normId(layerId);
+      const removed = layers.find(l => normId(l.id) === lk);
+      if (!removed) return;
+      state.database.calendarLayers = layers.filter(l => normId(l.id) !== lk);
+      if (!state.database.deletedCalendarLayerIDs) state.database.deletedCalendarLayerIDs = {};
+      state.database.deletedCalendarLayerIDs[lk] = isoNow();
+      scheduleSaveDatabase();
+      renderApp();
+      showToast(`‘${removed.name}’ 달력 레이어를 제거했습니다.`);
+    }
+
+    function promoteExternalOverlayToPlanner(dKey, layerId, eventId) {
+      const layer = (state.database.calendarLayers || []).find(l => normId(l.id) === normId(layerId));
+      const ev = layer && layer.eventsByDate && Array.isArray(layer.eventsByDate[dKey])
+        ? layer.eventsByDate[dKey].find(x => x.id === eventId)
+        : null;
+      if (!ev) return;
+      const plan = ensureDailyPlan(dKey);
+      const nowIso = isoNow();
+      if (ev.isAllDay) {
+        const dupTask = plan.tasks.some(t => String(t.title || "").trim().toLowerCase() === ev.title.toLowerCase());
+        if (!dupTask) {
+          const bTasks = plan.tasks.filter(t => t.priorityLetter === "B");
+          const nextOrd = bTasks.reduce((m, t) => Math.max(m, t.priorityOrder || 0), 0) + 1;
+          plan.tasks.push({
+            id: uuidv4(),
+            priorityLetter: "B",
+            priorityOrder: nextOrd,
+            title: ev.title,
+            status: "pending",
+            delegateName: "",
+            forwardedFromDateKey: null,
+            forwardedToDateKey: null,
+            note: "",
+            updatedAt: nowIso
+          });
+          sortTasks(plan.tasks);
+          plan.updatedAt = nowIso;
+          scheduleSaveDatabase();
+          renderApp();
+          showToast(`‘${ev.title}’ 종일 일정을 오늘 할 일(B)에 추가했습니다.`);
+        }
+      } else {
+        plan.appointments.push({
+          id: uuidv4(),
+          startHour: Math.max(5, Math.min(23, Number(ev.startHour) || 9)),
+          startMinute: Number(ev.startMinute) || 0,
+          durationMinutes: Math.max(15, Math.min(360, Number(ev.durationMinutes) || 60)),
+          title: ev.title,
+          location: ev.location || "",
+          isHighlighted: false,
+          externalEventID: ev.id,
+          updatedAt: nowIso
+        });
+        sortAppointments(plan.appointments);
+        plan.updatedAt = nowIso;
+        scheduleSaveDatabase();
+        renderApp();
+        showToast(`‘${ev.title}’ 일정을 내 시간표에 저장했습니다.`);
+      }
+    }
+
     /* Korean Native Android TTS & Web Speech API Voice Briefing ("🔊 오늘 브리핑 듣기") */
     function buildTodayBriefingText(dKey) {
       const targetDate = parseDateKey(dKey) || state.selectedDate;
@@ -5415,7 +6012,7 @@
       }
     }
 
-    /* ================= 7.6 v2.0 Live Widget Studio, Galaxy AppWidget Sync & Scriptable Bridge ================= */
+    /* ================= 7.6 v2.1 Live Widget Studio, Galaxy AppWidget Sync & Scriptable Bridge ================= */
     function getTodayWidgetDate() {
       return clampDate(new Date());
     }
@@ -6110,9 +6707,9 @@
     const lastRadialAnchorByCanvas = {};
     const hudTimersByCanvas = {};
 
-    function renderPencilCanvasStageHtml(canvasKey, dKey, isTall) {
+    function renderPencilCanvasStageHtml(canvasKey, dKey, isTall, fillHeight = false) {
       return `
-        <div class="pencil-canvas-wrap ${isTall ? "tall" : ""}" data-wrap-canvas-key="${esc(canvasKey)}" data-wrap-date-key="${esc(dKey)}">
+        <div class="pencil-canvas-wrap ${isTall ? "tall" : ""} ${fillHeight ? "fill-canvas" : ""}" data-wrap-canvas-key="${esc(canvasKey)}" data-wrap-date-key="${esc(dKey)}">
           <canvas class="pencil-canvas" data-canvas-key="${esc(canvasKey)}"></canvas>
           <div class="pencil-hover-ring" aria-hidden="true"></div>
           <div class="pencil-hud-pill" aria-hidden="true"></div>
@@ -6523,6 +7120,21 @@
         };
         canvasEl.addEventListener("pointerup", finishPointer);
         canvasEl.addEventListener("pointercancel", finishPointer);
+
+        if (typeof ResizeObserver === "function" && canvasEl.dataset.roBound !== "1") {
+          canvasEl.dataset.roBound = "1";
+          const roTarget = canvasEl.parentElement || canvasEl;
+          let roRaf = null;
+          const ro = new ResizeObserver(() => {
+            if (!canvasEl.isConnected) {
+              ro.disconnect();
+              return;
+            }
+            if (roRaf) cancelAnimationFrame(roRaf);
+            roRaf = requestAnimationFrame(() => repaintCanvasElement(canvasEl));
+          });
+          ro.observe(roTarget);
+        }
       });
     }
 
@@ -6741,13 +7353,22 @@
       const hours = [];
       for (let h = startH; h <= endH; h++) hours.push(h);
 
+      const allLayers = Array.isArray(state.database.calendarLayers) ? state.database.calendarLayers : [];
+      const visLayersCount = allLayers.filter(l => l && l.visible !== false).length;
+      const calBadge = allLayers.length > 0 ? ` (${visLayersCount}/${allLayers.length})` : "";
+      const calBtnLabel = isCompactCol ? `☁️ 달력${calBadge}` : `☁️ 달력 선택${calBadge}`;
+      const layerEvents = getVisibleCalendarLayerEvents(dKey, plan.appointments);
+      const allDayOverlays = layerEvents.filter(ev => ev.isAllDay);
+      const timedOverlays = layerEvents.filter(ev => !ev.isAllDay);
+
       return `
-        <div>
+        <div class="${isCompactCol ? "sched-panel-compact-fill" : ""}">
           ${isCompactCol ? `
             <div class="logrog-col-header">
               <strong>예정일정</strong>
               <span class="sub">06~22시</span>
               <span class="spacer"></span>
+              <button class="logrog-mini-btn" data-action="open-modal" data-modal="calendarFilter" title="표시할 iCloud(.ics)·Google 달력 선택">${calBtnLabel}</button>
               <button class="logrog-mini-btn" data-action="google-calendar-import" title="선택일 Google 캘린더 일정 가져오기" ${state.isSyncingGoogleCloud ? "disabled" : ""}>GCal↓</button>
               <button class="logrog-mini-btn" data-action="google-calendar-export" title="선택일 시간표 Google 캘린더로 내보내기" ${state.isSyncingGoogleCloud ? "disabled" : ""}>GCal↑</button>
               <button class="logrog-mini-btn" data-action="export-ics" data-ics-scope="day" title=".ics 캘린더 파일 내보내기">.ics↑</button>
@@ -6760,6 +7381,9 @@
                 <div class="section-title">시간대별 주요 일정</div>
               </div>
               <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                <button class="tool-chip" style="min-height:30px;padding:3px 8px;font-size:11px;" data-action="open-modal" data-modal="calendarFilter" title="표시할 iCloud(.ics)·Google 달력 선택">
+                  ${calBtnLabel}
+                </button>
                 <button class="tool-chip" style="min-height:30px;padding:3px 8px;font-size:11px;" data-action="google-calendar-import" title="선택일 Google 캘린더 일정 직접 가져오기" ${state.isSyncingGoogleCloud ? "disabled" : ""}>
                   📅 GCal 가져오기
                 </button>
@@ -6793,9 +7417,23 @@
             <button class="icon-add-btn" style="${isCompactCol ? "min-width:30px;height:30px;padding:0 7px;font-size:12px;" : ""}" data-action="add-appt" data-date-key="${esc(dKey)}">${isCompactCol ? "＋" : "＋ 등록"}</button>
           </div>
 
+          ${allDayOverlays.length > 0 ? `
+            <div class="ext-allday-strip">
+              ${allDayOverlays.slice(0, 4).map(ev => `
+                <div class="ext-allday-item">
+                  <span class="ext-cal-dot" style="--cal-color:${esc(ev.color)};"></span>
+                  <span class="ext-cal-tag" style="--cal-color:${esc(ev.color)};">${esc(ev.calendarName)}</span>
+                  <span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(ev.title)}</span>
+                  <button class="mini-act-btn" data-action="promote-cal-overlay" data-date-key="${esc(dKey)}" data-layer-id="${esc(ev.calendarId)}" data-event-id="${esc(ev.id)}" title="오늘 할 일(B)에 추가">＋할일</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
           <div class="timeline-box ${isCompactCol ? "compact-timeline" : ""}">
             ${hours.map(h => {
               const slotAppts = plan.appointments.filter(a => a.startHour === h);
+              const slotOverlays = timedOverlays.filter(ev => Math.min(endH, Math.max(startH, Number(ev.startHour) || startH)) === h);
               return `
                 <div class="hour-slot">
                   <div class="hour-label">${String(h).padStart(2, "0")}:00</div>
@@ -6819,6 +7457,15 @@
                         </div>
                       </div>
                     `).join("")}
+                    ${slotOverlays.map(ev => `
+                      <div class="ext-overlay-chip" style="--cal-color:${esc(ev.color)};" data-cal-layer-name="${esc(ev.calendarName)}">
+                        <span class="ext-cal-dot" style="--cal-color:${esc(ev.color)};"></span>
+                        <span style="font-family:var(--font-mono);font-size:10px;font-weight:700;color:var(--ink-secondary);flex-shrink:0;">${String(ev.startHour).padStart(2, "0")}:${String(ev.startMinute || 0).padStart(2, "0")}</span>
+                        <span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;">${esc(ev.title)}</span>
+                        <span class="ext-cal-tag" style="--cal-color:${esc(ev.color)};">${esc(ev.calendarName)}</span>
+                        <button class="mini-act-btn" data-action="promote-cal-overlay" data-date-key="${esc(dKey)}" data-layer-id="${esc(ev.calendarId)}" data-event-id="${esc(ev.id)}" title="내 시간표에 저장">＋</button>
+                      </div>
+                    `).join("")}
                   </div>
                 </div>
               `;
@@ -6828,15 +7475,17 @@
       `;
     }
 
-    function renderDailyHybridRecordHtml(dKey, tallCanvas = true) {
+    function renderDailyHybridRecordHtml(dKey, tallCanvas = true, fillPage = false) {
       const plan = ensureDailyPlan(dKey);
       const canvasKey = `daily:${dKey}`;
       const tpl = plan.recordTemplate || "ruled";
       const paperClass = tpl === "grid" ? "paper-grid" : (tpl === "dotted" ? "paper-dotted" : (tpl === "cornell" ? "paper-cornell" : (tpl === "blank" ? "" : "paper-ruled")));
+      const textFillClass = fillPage ? (state.recordViewMode === "textOnly" ? "hybrid-surface-text-only" : "hybrid-surface-split") : "";
+      const canvasFillClass = fillPage ? `hybrid-surface-canvas ${state.recordViewMode === "penOnly" ? "pen-only" : ""}` : "";
 
       return `
-        <div>
-          <div class="section-head" style="flex-wrap:wrap;">
+        <div class="${fillPage ? "hybrid-record-fill" : ""}">
+          <div class="section-head" style="flex-wrap:wrap;flex-shrink:0;">
             <div>
               <div class="section-kicker">DAILY RECORD & APPLE PENCIL CANVAS</div>
               <div class="section-title">오늘의 기록 · 하이브리드 노트</div>
@@ -6860,19 +7509,19 @@
           </div>
 
           ${state.recordViewMode !== "penOnly" ? `
-            <div class="paper-surface ${paperClass}" style="margin-bottom:10px;">
-              <textarea class="note-textarea" style="${state.recordViewMode === "textOnly" ? "min-height:320px;" : "min-height:140px;"}" placeholder="회의 요약, 핵심 아이디어, 업무 기록을 자유롭게 타이핑하세요..." data-input-action="edit-daily-record" data-date-key="${esc(dKey)}">${esc(plan.dailyRecordText || "")}</textarea>
+            <div class="paper-surface ${paperClass} ${textFillClass}" style="${fillPage ? "" : "margin-bottom:10px;"}">
+              <textarea class="note-textarea" style="${fillPage ? "" : (state.recordViewMode === "textOnly" ? "min-height:320px;" : "min-height:140px;")}" placeholder="회의 요약, 핵심 아이디어, 업무 기록을 자유롭게 타이핑하세요..." data-input-action="edit-daily-record" data-date-key="${esc(dKey)}">${esc(plan.dailyRecordText || "")}</textarea>
             </div>
           ` : ""}
 
           ${state.recordViewMode !== "textOnly" ? `
             ${renderCanvasToolbarHtml(canvasKey)}
-            <div class="paper-surface ${paperClass}" style="margin-bottom:12px;">
-              ${renderPencilCanvasStageHtml(canvasKey, dKey, state.recordViewMode === "penOnly" || tallCanvas)}
+            <div class="paper-surface ${paperClass} ${canvasFillClass}" style="${fillPage ? "" : "margin-bottom:12px;"}">
+              ${renderPencilCanvasStageHtml(canvasKey, dKey, state.recordViewMode === "penOnly" || tallCanvas, fillPage)}
             </div>
           ` : ""}
 
-          <div class="panel-card" style="padding:10px 12px;">
+          <div class="panel-card" style="padding:10px 12px;flex-shrink:0;">
             <div style="font-size:11.5px;font-weight:800;color:var(--ink-secondary);margin-bottom:4px;">✦ DAILY REFLECTION · 오늘의 성찰 한 줄</div>
             <input type="text" class="text-input" style="width:100%;" placeholder="오늘 하루 가장 감사했거나 배운 점을 한 줄로 남겨보세요." value="${esc(plan.dailyReflection || "")}" data-input-action="edit-daily-reflection" data-date-key="${esc(dKey)}">
           </div>
@@ -6886,7 +7535,7 @@
       const paperClass = tpl === "grid" ? "paper-grid" : (tpl === "dotted" ? "paper-dotted" : (tpl === "cornell" ? "paper-cornell" : (tpl === "ruled" || tpl === "checklist" ? "paper-ruled" : "")));
 
       const headerHtml = `
-        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;flex-shrink:0;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
             <span class="progress-pill" style="background:var(--accent-burgundy);color:var(--on-burgundy);">
               📎 서브페이지 ${subIdx + 1} / ${totalSubs} · ${esc(sub.parentDateKey)} 다음 장
@@ -6909,7 +7558,7 @@
 
       const structuredLeftHtml = `
         ${tpl === "checklist" ? `
-          <div class="panel-card" style="margin-bottom:10px;">
+          <div class="panel-card" style="margin-bottom:10px;flex-shrink:0;">
             <div style="font-size:12px;font-weight:800;margin-bottom:6px;">체크리스트 항목</div>
             <div class="quick-add-row">
               <input type="text" class="text-input" id="sub-check-input-${esc(sub.id)}" data-enter-action="add-sub-check" data-sub-id="${esc(sub.id)}" placeholder="체크 항목 추가...">
@@ -6926,25 +7575,25 @@
         ` : ""}
 
         ${tpl === "cornell" ? `
-          <div class="panel-card" style="margin-bottom:10px;">
+          <div class="panel-card" style="margin-bottom:10px;flex-shrink:0;">
             <div style="font-size:11.5px;font-weight:800;color:var(--accent-burgundy);margin-bottom:4px;">CORNELL CUE & SUMMARY · 핵심 키워드 및 회의 결론</div>
             <textarea class="text-input" style="width:100%;min-height:76px;resize:vertical;" placeholder="핵심 질문, 결정 사항, Action Item 요약..." data-input-action="edit-sub-cue" data-sub-id="${esc(sub.id)}">${esc(sub.cueOrSummaryText || "")}</textarea>
           </div>
         ` : ""}
 
-        <div class="paper-surface ${paperClass}">
-          <textarea class="note-textarea" style="min-height:${twoPage ? "320px" : "180px"};" placeholder="자유롭게 서브노트 텍스트를 작성하세요..." data-input-action="edit-sub-text" data-sub-id="${esc(sub.id)}">${esc(sub.textContent || "")}</textarea>
+        <div class="paper-surface ${paperClass} ${twoPage ? "subpage-fill-surface" : ""}">
+          <textarea class="note-textarea" style="${twoPage ? "" : "min-height:180px;"}" placeholder="자유롭게 서브노트 텍스트를 작성하세요..." data-input-action="edit-sub-text" data-sub-id="${esc(sub.id)}">${esc(sub.textContent || "")}</textarea>
         </div>
       `;
 
       const rightCanvasHtml = `
-        <div>
-          <div style="font-size:12px;font-weight:800;color:var(--ink-secondary);margin-bottom:6px;">
+        <div class="${twoPage ? "hybrid-record-fill" : ""}">
+          <div style="font-size:12px;font-weight:800;color:var(--ink-secondary);margin-bottom:6px;flex-shrink:0;">
             ✒ 서브페이지 자유 필기 · 스케치 (${esc((TEMPLATE_MAP[tpl] || PAPER_TEMPLATES[0]).title)})
           </div>
           ${renderCanvasToolbarHtml(canvasKey)}
-          <div class="paper-surface ${paperClass}">
-            ${renderPencilCanvasStageHtml(canvasKey, sub.parentDateKey, twoPage)}
+          <div class="paper-surface ${paperClass} ${twoPage ? "subpage-fill-surface" : ""}">
+            ${renderPencilCanvasStageHtml(canvasKey, sub.parentDateKey, twoPage, twoPage)}
           </div>
         </div>
       `;
@@ -6952,9 +7601,9 @@
       if (twoPage) {
         return `
           <div class="two-page-spread">
-            <div class="binder-page">${headerHtml}${structuredLeftHtml}</div>
+            <div class="binder-page binder-page-fill subpage-col-fill">${headerHtml}${structuredLeftHtml}</div>
             ${renderSevenRingSpine()}
-            <div class="binder-page">${rightCanvasHtml}</div>
+            <div class="binder-page binder-page-fill subpage-col-fill">${rightCanvasHtml}</div>
           </div>
         `;
       }
@@ -6983,6 +7632,9 @@
       const cells = daysInMonthGrid(y, m);
       const todayKey = dateKey(clampDate(new Date()));
       const selKey = currentDateKey();
+      const allLayers = Array.isArray(state.database.calendarLayers) ? state.database.calendarLayers : [];
+      const visLayersCount = allLayers.filter(l => l && l.visible !== false).length;
+      const calBadge = allLayers.length > 0 ? ` (${visLayersCount}/${allLayers.length})` : "";
 
       const goalsCard = (isWork) => {
         const list = isWork ? (mPlan.workGoals || []) : (mPlan.personalGoals || []);
@@ -7017,6 +7669,9 @@
               ${y}년 ${m}월 ▾
             </button>
             <button class="day-jump-btn" data-action="shift-month" data-delta="1" title="다음 달">›</button>
+            <button class="tool-chip" style="padding:5px 11px;font-size:12px;font-weight:700;" data-action="open-modal" data-modal="calendarFilter">
+              ☁️ 달력 선택${calBadge}
+            </button>
             <span style="margin-left:auto;font-size:11.5px;color:var(--ink-secondary);">지원 기간: ${SUPPORTED_RANGE_LABEL}</span>
           </div>
 
@@ -7038,6 +7693,8 @@
               const topTask = dp && dp.tasks && dp.tasks[0];
               const topAppt = dp && dp.appointments && dp.appointments[0];
               const hasInk = dp && ((dp.webStrokes && dp.webStrokes.length > 0) || dp.recordDrawingData);
+              const dayOverlays = getVisibleCalendarLayerEvents(k, dp ? dp.appointments : []);
+              const maxOv = compact ? 1 : 2;
 
               return `
                 <button class="month-cell ${compact ? "compact" : ""} ${isSel ? "selected" : ""}" data-action="jump-to-date" data-date-key="${k}">
@@ -7051,6 +7708,13 @@
                   </div>
                   ${topTask ? `<div class="cell-snip"><strong>${esc(topTask.priorityLetter)}${topTask.priorityOrder || 1}</strong> ${esc(topTask.title)}</div>` : ""}
                   ${topAppt ? `<div class="cell-snip" style="color:var(--accent-forest);">${String(topAppt.startHour).padStart(2, "0")}:${String(topAppt.startMinute || 0).padStart(2, "0")} ${esc(topAppt.title)}</div>` : ""}
+                  ${dayOverlays.slice(0, maxOv).map(ev => `
+                    <div class="cell-snip" style="display:flex;align-items:center;gap:4px;" data-cal-layer-name="${esc(ev.calendarName)}">
+                      <span class="ext-cal-dot" style="--cal-color:${esc(ev.color)};"></span>
+                      <span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;">${ev.isAllDay ? esc(ev.title) : `${String(ev.startHour).padStart(2, "0")}:${String(ev.startMinute || 0).padStart(2, "0")} ${esc(ev.title)}`}</span>
+                    </div>
+                  `).join("")}
+                  ${dayOverlays.length > maxOv ? `<div style="font-size:9.5px;color:var(--ink-secondary);font-weight:700;">+${dayOverlays.length - maxOv} 달력</div>` : ""}
                 </button>
               `;
             }).join("")}
@@ -7600,6 +8264,9 @@
               <button class="tool-chip" style="height:38px;padding:0 13px;font-weight:700;" data-action="google-tasks-export" ${state.isSyncingGoogleCloud ? "disabled" : ""}>
                 📤 할 일 → Google Tasks 내보내기
               </button>
+              <button class="tool-chip" style="height:38px;padding:0 13px;font-weight:700;" data-action="open-modal" data-modal="calendarFilter">
+                ☁️ 표시할 달력 선택 (iCloud .ics · Google)
+              </button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px;border-top:1px dashed var(--divider-line);">
               <button class="tool-chip" style="height:34px;padding:0 12px;font-weight:700;" data-action="connect-google-ai" ${state.aiIsAuthenticating ? "disabled" : ""}>
@@ -7805,12 +8472,15 @@
       const cells = daysInMonthGrid(y, m);
       const selKey = currentDateKey();
       const todayKey = dateKey(clampDate(new Date()));
+      const allLayers = Array.isArray(state.database.calendarLayers) ? state.database.calendarLayers : [];
+      const visLayersCount = allLayers.filter(l => l && l.visible !== false).length;
+      const calBadge = allLayers.length > 0 ? `(${visLayersCount}/${allLayers.length})` : "선택";
 
       return `
         <div class="mini-month-card" aria-label="월간 미니 달력">
           <div class="mini-month-title">
             <span>${y}.${String(m).padStart(2, "0")}</span>
-            <span style="font-size:9.5px;color:var(--ink-secondary);font-weight:700;">달력 이동</span>
+            <button class="logrog-mini-btn" style="padding:1px 5px;font-size:9px;" data-action="open-modal" data-modal="calendarFilter" title="표시할 iCloud(.ics)·Google 달력 선택">☁️ 달력${calBadge}</button>
           </div>
           <div class="mini-month-grid">
             ${WEEKDAYS_SHORT.map((w, idx) => `
@@ -7822,8 +8492,17 @@
               const isSel = dk === selKey;
               const isTod = dk === todayKey;
               const dow = cd.getDay();
+              const dayOv = getVisibleCalendarLayerEvents(dk, []);
+              const uniqColors = [];
+              for (const ev of dayOv) {
+                if (uniqColors.indexOf(ev.color) < 0) uniqColors.push(ev.color);
+                if (uniqColors.length >= 3) break;
+              }
               return `
-                <button class="mini-month-day ${isSel ? "selected" : ""} ${isTod && !isSel ? "today" : ""}" style="${!isSel ? (dow === 0 ? "color:var(--accent-burgundy);" : (dow === 6 ? "color:var(--status-inprogress);" : "")) : ""}" data-action="jump-to-date" data-date-key="${dk}" title="${dk} 이동">${cd.getDate()}</button>
+                <button class="mini-month-day ${isSel ? "selected" : ""} ${isTod && !isSel ? "today" : ""}" style="${!isSel ? (dow === 0 ? "color:var(--accent-burgundy);" : (dow === 6 ? "color:var(--status-inprogress);" : "")) : ""}" data-action="jump-to-date" data-date-key="${dk}" title="${dk} 이동">
+                  <span>${cd.getDate()}</span>
+                  ${uniqColors.length > 0 ? `<span class="mini-cal-dot-row">${uniqColors.map(c => `<span class="mini-cal-dot" style="background:${isSel ? "var(--on-accent)" : esc(c)};"></span>`).join("")}</span>` : ""}
+                </button>
               `;
             }).join("")}
           </div>
@@ -7926,12 +8605,12 @@
 
               ${renderSevenRingSpine()}
 
-              <div class="binder-page">
+              <div class="binder-page binder-page-fill">
                 <div class="quote-banner">
                   <div class="quote-text">“${esc(q.quote)}”</div>
                   <div class="quote-author">— ${esc(q.author)}</div>
                 </div>
-                ${renderDailyHybridRecordHtml(dKey, true)}
+                ${renderDailyHybridRecordHtml(dKey, true, true)}
               </div>
             </div>
           `}
@@ -9436,6 +10115,89 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
         </div>
       `;
     }
+
+    function renderCalendarFilterModalHtml() {
+      const layers = Array.isArray(state.database.calendarLayers) ? state.database.calendarLayers : [];
+      const enabled = state.database.calendarLayersEnabled !== false;
+      const visCount = layers.filter(l => l && l.visible !== false).length;
+
+      return `
+        <div class="modal-backdrop center" data-backdrop-close="1">
+          <div class="sheet-panel" style="max-width:600px;" role="dialog" aria-modal="true" aria-label="표시할 iCloud · Google 달력 선택">
+            <div class="sheet-header">
+              <div class="sheet-title">☁️ 표시할 달력 선택 (iCloud .ics · Google 레이어)</div>
+              <button class="tool-chip" data-action="close-modal">완료</button>
+            </div>
+            <div class="sheet-body">
+              <div class="panel-card" style="margin-bottom:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <div>
+                    <div style="font-size:13.5px;font-weight:800;">실시간 달력 오버레이</div>
+                    <div style="font-size:11.5px;color:var(--ink-secondary);margin-top:2px;">
+                      선택한 달력(${visCount}/${layers.length}개)이 월간 달력, 미니달력, 예정일정(06~22시)에 색상별로 함께 표시됩니다.
+                    </div>
+                  </div>
+                  <button class="tool-chip ${enabled ? "active" : ""}" style="height:36px;padding:0 12px;font-weight:700;" data-action="toggle-cal-layers-master">
+                    ${enabled ? "✓ 표시 켜짐" : "○ 표시 꺼짐"}
+                  </button>
+                </div>
+              </div>
+
+              <div class="panel-card" style="margin-bottom:12px;background:var(--paper-subtle);">
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                  <button class="icon-add-btn" style="padding:0 14px;height:38px;font-size:12.5px;" data-action="trigger-import-cal-layer-ics">
+                    📥 iCloud .ics 달력 추가 (복수 파일)
+                  </button>
+                  <button class="tool-chip active" style="height:38px;padding:0 13px;font-weight:700;" data-action="sync-google-cal-layers" ${state.isSyncingGoogleCloud ? "disabled" : ""}>
+                    🌐 Google 캘린더 목록 불러오기
+                  </button>
+                </div>
+                <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.5;">
+                  웹 브라우저(PWA)는 Apple <code>EventKit</code> 직접 접근이 제한되므로, iPad/Mac/<code>icloud.com</code> 캘린더에서 달력별 <code>.ics</code> 파일을 여러 개 추가하거나 Google 계정을 연결해 원하는 달력만 선택 표시할 수 있습니다.
+                </div>
+              </div>
+
+              ${layers.length > 0 ? `
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+                  <button class="tool-chip" style="min-height:32px;font-size:11.5px;font-weight:700;" data-action="set-all-cal-layers" data-mode="icloud">☁️ iCloud 달력만</button>
+                  <button class="tool-chip" style="min-height:32px;font-size:11.5px;font-weight:700;" data-action="set-all-cal-layers" data-mode="all">✓ 전체 표시</button>
+                  <button class="tool-chip" style="min-height:32px;font-size:11.5px;" data-action="set-all-cal-layers" data-mode="none">□ 전체 해제</button>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  ${layers.map(layer => {
+                    const isVis = layer.visible !== false;
+                    const evCnt = Object.values(layer.eventsByDate || {}).reduce((s, arr) => s + (Array.isArray(arr) ? arr.length : 0), 0);
+                    const srcBadge = layer.source === "google-cal" ? "Google" : "iCloud .ics";
+                    return `
+                      <div class="panel-card" style="padding:9px 12px;display:flex;align-items:center;gap:9px;">
+                        <button class="status-box ${isVis ? "status-completed" : ""}" data-action="toggle-cal-layer" data-layer-id="${esc(layer.id)}" aria-label="${esc(layer.name)} 표시 토글" style="width:28px;height:28px;font-size:15px;">
+                          ${isVis ? "✓" : "□"}
+                        </button>
+                        <input type="color" value="${esc(layer.color || "#2D6A4F")}" data-change-action="set-cal-layer-color" data-layer-id="${esc(layer.id)}" title="달력 색상 변경" style="width:28px;height:26px;padding:1px;border:1px solid var(--divider-line);border-radius:5px;background:var(--card-surface);cursor:pointer;">
+                        <div style="flex:1;min-width:0;">
+                          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                            <strong style="font-size:13.5px;color:var(--ink-primary);">${esc(layer.name)}</strong>
+                            <span class="progress-pill" style="margin-top:0;font-size:10px;padding:1px 6px;">${srcBadge}</span>
+                            <span style="font-size:11px;color:var(--ink-secondary);font-family:var(--font-mono);">${evCnt}건</span>
+                          </div>
+                        </div>
+                        <button class="mini-act-btn" style="color:var(--accent-burgundy);" data-action="delete-cal-layer" data-layer-id="${esc(layer.id)}" title="달력 레이어 삭제">✕</button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              ` : `
+                <div class="panel-card" style="text-align:center;color:var(--ink-secondary);font-size:12.5px;padding:22px 14px;">
+                  아직 추가된 외부 달력 레이어가 없습니다.<br>
+                  위 <strong>[📥 iCloud .ics 달력 추가]</strong> 버튼으로 개인·업무·가족 달력 <code>.ics</code> 파일을 추가해 보세요.
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     /* ================= 12. Root Renderers, Event Delegation & Boot ================= */
     function renderToast() {
       const root = document.getElementById("toast-root");
@@ -9464,6 +10226,7 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
       else if (state.activeModal === "shortcutsGuide") root.innerHTML = renderShortcutsGuideModalHtml();
       else if (state.activeModal === "widgetStudio") root.innerHTML = renderWidgetStudioModalHtml();
       else if (state.activeModal === "aiAssistant") root.innerHTML = renderAiAssistantModalHtml();
+      else if (state.activeModal === "calendarFilter") root.innerHTML = renderCalendarFilterModalHtml();
       else root.innerHTML = "";
 
       root.dataset.lastModal = state.activeModal;
@@ -10780,6 +11543,43 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
         case "apply-ai-suggestions":
           applySelectedAiProposalToPlanner();
           break;
+
+        case "toggle-cal-layers-master":
+          toggleCalendarLayersMaster();
+          break;
+
+        case "trigger-import-cal-layer-ics": {
+          const calIcsInp = document.getElementById("calendar-layer-ics-input");
+          if (calIcsInp) {
+            calIcsInp.value = "";
+            calIcsInp.click();
+          }
+          break;
+        }
+
+        case "sync-google-cal-layers":
+          syncGoogleCalendarListLayers();
+          break;
+
+        case "set-all-cal-layers":
+          setAllCalendarLayersVisibility(btn.dataset.mode || "all");
+          break;
+
+        case "toggle-cal-layer":
+          toggleCalendarLayerVisibility(btn.dataset.layerId);
+          break;
+
+        case "delete-cal-layer":
+          deleteCalendarLayer(btn.dataset.layerId);
+          break;
+
+        case "promote-cal-overlay":
+          promoteExternalOverlayToPlanner(
+            btn.dataset.dateKey || currentDateKey(),
+            btn.dataset.layerId,
+            btn.dataset.eventId
+          );
+          break;
       }
     });
 
@@ -10837,6 +11637,8 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
       } else if (act === "filter-ledger-cat") {
         state.ledgerCategoryFilter = el.value || "all";
         renderApp();
+      } else if (act === "set-cal-layer-color") {
+        setCalendarLayerColor(el.dataset.layerId, el.value);
       }
     });
 
@@ -10999,6 +11801,15 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
         const reader = new FileReader();
         reader.onload = () => importIcsCalendarText(String(reader.result || ""));
         reader.readAsText(file, "utf-8");
+      });
+    }
+
+    const calLayerIcsEl = document.getElementById("calendar-layer-ics-input");
+    if (calLayerIcsEl) {
+      calLayerIcsEl.addEventListener("change", e => {
+        if (e.target.files && e.target.files.length > 0) {
+          importIcsCalendarLayerFiles(e.target.files);
+        }
       });
     }
 

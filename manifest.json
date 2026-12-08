@@ -1,8 +1,8 @@
 {
   "name": "ChronoBinder — 바인더 오거나이저",
   "short_name": "ChronoBinder",
-  "version": "2.0.0",
-  "description": "갤럭시 탭 & iPad 1D2P 양면 7공 바인더 · 스마트폰 1D1P 프랭클린 하이브리드 오거나이저 v2.0 (Google Drive 클라우드 백업 · Google 캘린더 · Google Tasks 양방향 동기화, Gemini AI 일정·업무 제안, S Pen 사이드 버튼 & Apple Pencil 원형 퀵 팔레트, 홈 화면 위젯 & 결제문자 자동 가계부 지원)",
+  "version": "2.1.0",
+  "description": "4K PC · 갤럭시 탭 · iPad 1D2P 양면 7공 바인더 · 스마트폰 1D1P 프랭클린 하이브리드 오거나이저 v2.1 (선택형 iCloud·Google 달력 오버레이 · 4K 풀하이트 2단 일정표 & 하이브리드 노트 · Google Drive 클라우드 백업 · Google 캘린더/Tasks 동기화 · Gemini AI 일정 제안 · S Pen & Apple Pencil 원형 퀵 팔레트 · 홈 위젯 & 가계부)",
   "lang": "ko-KR",
   "dir": "ltr",
   "start_url": "./index.html",
