@@ -1,5 +1,5 @@
-/* ChronoBinder v1.9 Offline-First Service Worker */
-const CACHE_NAME = 'chronobinder-v1.9';
+/* ChronoBinder v2.0 Offline-First Service Worker */
+const CACHE_NAME = 'chronobinder-v2.0';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -8,8 +8,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="ChronoBinder">
   <meta name="theme-color" id="meta-theme-color" content="#3B261C">
-  <meta name="description" content="ChronoBinder v1.9 — 갤럭시 탭 & iPad 1D2P 오리지널 2단 병렬 양면 7공 바인더 · 스마트폰 1D1P 프랭클린 하이브리드 오프라인 오거나이저 (Google Drive 클라우드 백업 · Google 캘린더 · Google Tasks 양방향 동기화 · Gemini AI 일정 제안 · S Pen & Apple Pencil 원형 퀵 팔레트 · 홈 화면 위젯 · 결제문자 자동 가계부)">
-  <title>ChronoBinder — 바인더 오거나이저 v1.9</title>
+  <meta name="description" content="ChronoBinder v2.0 — 갤럭시 탭 & iPad 1D2P 오리지널 2단 병렬 양면 7공 바인더 · 스마트폰 1D1P 프랭클린 하이브리드 오프라인 오거나이저 (Google Drive 클라우드 백업 · Google 캘린더 · Google Tasks 양방향 동기화 · Gemini AI 일정 제안 · S Pen & Apple Pencil 원형 퀵 팔레트 · 홈 화면 위젯 · 결제문자 자동 가계부)">
+  <title>ChronoBinder — 바인더 오거나이저 v2.0</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/svg+xml" href="./icon.svg">
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="./icon.svg">
@@ -1227,7 +1227,7 @@
   </style>
 </head>
 <body>
-  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">ChronoBinder 하이브리드 바인더 오거나이저 v1.9</h1>
+  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">ChronoBinder 하이브리드 바인더 오거나이저 v2.0</h1>
   <div id="app"></div>
   <div id="sheet-root"></div>
   <div id="toast-root"></div>
@@ -1254,7 +1254,24 @@
       }
     }
 
-    /* ================= 1. UUID, ISO-8601 & Date Helper (2016.12.01 ~ 2027.12.31) ================= */
+    /* ================= 1. UUID, ISO-8601 & Date Helper (2016.12.01 ~ Dynamic Future) ================= */
+    function normId(id) {
+      return String(id || "").toUpperCase();
+    }
+
+    function normalizeTombstoneMap(rawMap) {
+      const out = {};
+      if (!rawMap || typeof rawMap !== "object") return out;
+      for (const [k, v] of Object.entries(rawMap)) {
+        const nk = normId(k);
+        if (!nk || typeof v !== "string" || !v) continue;
+        if (!out[nk] || tsVal(v) > tsVal(out[nk])) {
+          out[nk] = v;
+        }
+      }
+      return out;
+    }
+
     function uuidv4() {
       if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
         return crypto.randomUUID().toUpperCase();
@@ -1285,8 +1302,12 @@
 
     const WEEKDAYS_FULL = ["일요일", "월요일", "화요일", "수요일", "목요일", "금요일", "토요일"];
     const WEEKDAYS_SHORT = ["일", "월", "화", "수", "목", "금", "토"];
+    const MIN_YEAR = 2016;
+    const MAX_YEAR = Math.max(2036, new Date().getFullYear() + 10);
+    const SUPPORTED_RANGE_LABEL = `2016.12 ~ ${MAX_YEAR}.12`;
+    const SUPPORTED_KO_RANGE_LABEL = `2016년 12월 ~ ${MAX_YEAR}년 12월`;
     const MIN_DATE = new Date(2016, 11, 1, 12, 0, 0, 0);
-    const MAX_DATE = new Date(2027, 11, 31, 12, 0, 0, 0);
+    const MAX_DATE = new Date(MAX_YEAR, 11, 31, 12, 0, 0, 0);
 
     function normNoon(d) {
       return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0, 0);
@@ -1334,7 +1355,7 @@
     }
     function availableYears() {
       const arr = [];
-      for (let y = 2016; y <= 2027; y++) arr.push(y);
+      for (let y = MIN_YEAR; y <= MAX_YEAR; y++) arr.push(y);
       return arr;
     }
     function availableMonths(year) {
@@ -2103,63 +2124,67 @@
       }
     }
 
-    /* ================= 5. Starter Database & Timestamp Conflict-Free Merge ================= */
+    /* ================= 5. Starter Database & Timestamp Conflict-Free Merge (v2.0 Schema v3) ================= */
     function makeStarterDatabase(anchorDate) {
       const tKey = dateKey(anchorDate);
       const mKey = monthKey(anchorDate);
       const wKey = weekKey(anchorDate);
-      const now = isoNow();
+      const seedIso = "1970-01-01T00:00:00Z";
+      const seedUuid = n => "00000000-0000-4000-8000-" + String(n).padStart(12, "0");
 
       return {
-        schemaVersion: 1,
+        schemaVersion: 3,
         missionProfile: {
           binderTitle: "CHRONO BINDER",
           missionStatement: "소중한 것에 집중하고, 매일의 작은 실천으로 삶의 가치를 증명한다.",
           coreValues: [
-            { id: uuidv4(), title: "성실과 신뢰", statement: "약속한 시간과 목표를 끝까지 지킨다." },
-            { id: uuidv4(), title: "성장과 몰입", statement: "매일 1%씩 더 깊이 배우고 기록한다." },
-            { id: uuidv4(), title: "균형과 배려", statement: "일과 삶, 소중한 사람들과의 조화를 유지한다." }
+            { id: seedUuid(101), title: "성실과 신뢰", statement: "약속한 시간과 목표를 끝까지 지킨다." },
+            { id: seedUuid(102), title: "성장과 몰입", statement: "매일 1%씩 더 깊이 배우고 기록한다." },
+            { id: seedUuid(103), title: "균형과 배려", statement: "일과 삶, 소중한 사람들과의 조화를 유지한다." }
           ],
           lifeRoles: [
-            { id: uuidv4(), roleTitle: "전문가 / 리더", keyPersonOrScope: "커리어 & 프로젝트", longTermGoal: "핵심 역량 고도화 및 목표 프로젝트 성공적 런칭" },
-            { id: uuidv4(), roleTitle: "가족 구성원", keyPersonOrScope: "가정 & 소중한 사람", longTermGoal: "매주 깊이 있는 대화와 따뜻한 시간 확보" },
-            { id: uuidv4(), roleTitle: "나 자신 (자기계발)", keyPersonOrScope: "건강 · 독서 · 재무", longTermGoal: "주 3회 운동 습관화 및 연간 독서 24권 달성" }
+            { id: seedUuid(201), roleTitle: "전문가 / 리더", keyPersonOrScope: "커리어 & 프로젝트", longTermGoal: "핵심 역량 고도화 및 목표 프로젝트 성공적 런칭" },
+            { id: seedUuid(202), roleTitle: "가족 구성원", keyPersonOrScope: "가정 & 소중한 사람", longTermGoal: "매주 깊이 있는 대화와 따뜻한 시간 확보" },
+            { id: seedUuid(203), roleTitle: "나 자신 (자기계발)", keyPersonOrScope: "건강 · 독서 · 재무", longTermGoal: "주 3회 운동 습관화 및 연간 독서 24권 달성" }
           ],
           leatherTheme: "espresso",
           designStyle: "classicBinder",
           customPastelHex: "#9BB8ED",
           leftPageLayout: "classicColumns",
           topInsetPreset: "comfortable",
-          updatedAt: now
+          updatedAt: seedIso
         },
         dailyPlans: {
           [tKey]: {
             dateKey: tKey,
             compassFocus: "가장 중요한 A1 과제부터 완수하고 여유 있게 기록하기",
             tasks: [
-              { id: uuidv4(), priorityLetter: "A", priorityOrder: 1, title: "프로젝트 핵심 기획안 확정 및 검토", status: "inProgress", delegateName: "", forwardedFromDateKey: null, forwardedToDateKey: null, note: "", updatedAt: now },
-              { id: uuidv4(), priorityLetter: "A", priorityOrder: 2, title: "주간 컴퍼스 역할별 우선순위 점검", status: "completed", delegateName: "", forwardedFromDateKey: null, forwardedToDateKey: null, note: "", updatedAt: now },
-              { id: uuidv4(), priorityLetter: "B", priorityOrder: 1, title: "디자인 테마 및 속지 구성 점검", status: "pending", delegateName: "", forwardedFromDateKey: null, forwardedToDateKey: null, note: "", updatedAt: now },
-              { id: uuidv4(), priorityLetter: "C", priorityOrder: 1, title: "독서 30분 및 인사이트 메모", status: "pending", delegateName: "", forwardedFromDateKey: null, forwardedToDateKey: null, note: "", updatedAt: now }
+              { id: seedUuid(1), priorityLetter: "A", priorityOrder: 1, title: "프로젝트 핵심 기획안 확정 및 검토", status: "inProgress", delegateName: "", forwardedFromDateKey: null, forwardedToDateKey: null, note: "", updatedAt: seedIso },
+              { id: seedUuid(2), priorityLetter: "A", priorityOrder: 2, title: "주간 컴퍼스 역할별 우선순위 점검", status: "completed", delegateName: "", forwardedFromDateKey: null, forwardedToDateKey: null, note: "", updatedAt: seedIso },
+              { id: seedUuid(3), priorityLetter: "B", priorityOrder: 1, title: "디자인 테마 및 속지 구성 점검", status: "pending", delegateName: "", forwardedFromDateKey: null, forwardedToDateKey: null, note: "", updatedAt: seedIso },
+              { id: seedUuid(4), priorityLetter: "C", priorityOrder: 1, title: "독서 30분 및 인사이트 메모", status: "pending", delegateName: "", forwardedFromDateKey: null, forwardedToDateKey: null, note: "", updatedAt: seedIso }
             ],
             appointments: [
-              { id: uuidv4(), startHour: 9, startMinute: 0, durationMinutes: 60, title: "모닝 플래닝 & 우선순위 점검", location: "데스크", isHighlighted: true, updatedAt: now },
-              { id: uuidv4(), startHour: 14, startMinute: 0, durationMinutes: 90, title: "제품 아키텍처 리뷰 미팅", location: "회의실 / 온라인", isHighlighted: false, updatedAt: now },
-              { id: uuidv4(), startHour: 20, startMinute: 0, durationMinutes: 60, title: "일일 회고 & 내일 계획 수립", location: "", isHighlighted: false, updatedAt: now }
+              { id: seedUuid(5), startHour: 9, startMinute: 0, durationMinutes: 60, title: "모닝 플래닝 & 우선순위 점검", location: "데스크", isHighlighted: true, updatedAt: seedIso },
+              { id: seedUuid(6), startHour: 14, startMinute: 0, durationMinutes: 90, title: "제품 아키텍처 리뷰 미팅", location: "회의실 / 온라인", isHighlighted: false, updatedAt: seedIso },
+              { id: seedUuid(7), startHour: 20, startMinute: 0, durationMinutes: 60, title: "일일 회고 & 내일 계획 수립", location: "", isHighlighted: false, updatedAt: seedIso }
             ],
             dailyRecordText: "• 프랭클린 시간관리 원칙: 중요하고 급하지 않은 일(제2사분면)에 먼저 시간을 배정하기\n• 하단/우측 캔버스에 Apple Pencil로 자유롭게 필기하거나, 상단 [+ 빈노트·서브페이지 끼워넣기] 버튼으로 일간 페이지 사이에 무지/모눈/회의록 노트를 원하는 만큼 추가할 수 있습니다.",
             dailyReflection: "오늘 가장 의미 있었던 전진 한 가지를 기록해 보세요.",
             recordTemplate: "ruled",
             recordDrawingData: null,
             leftOverlayDrawingData: null,
+            recordDrawingUpdatedAt: null,
+            leftOverlayDrawingUpdatedAt: null,
             webStrokes: [],
-            updatedAt: now
+            webStrokesUpdatedAt: null,
+            updatedAt: seedIso
           }
         },
         subPagesByDate: {
           [tKey]: [
             {
-              id: uuidv4(),
+              id: seedUuid(8),
               parentDateKey: tKey,
               pageOrder: 1,
               title: "아이디어 브레인스토밍 빈노트",
@@ -2167,12 +2192,13 @@
               textContent: "일간 페이지 사이에 끼워 넣은 서브페이지입니다.\n• 타이핑 메모와 Apple Pencil 손필기를 함께 사용할 수 있습니다.\n• 다음 장(›) 버튼을 누르면 이 서브페이지를 거쳐 다음 날짜로 넘어갑니다.",
               cueOrSummaryText: "핵심 키워드 / 요약",
               checklistItems: [
-                { id: uuidv4(), text: "핵심 아이디어 스케치 정리", isDone: false }
+                { id: seedUuid(18), text: "핵심 아이디어 스케치 정리", isDone: false }
               ],
               drawingData: null,
               webStrokes: [],
-              createdAt: now,
-              updatedAt: now
+              webStrokesUpdatedAt: null,
+              createdAt: seedIso,
+              updatedAt: seedIso
             }
           ]
         },
@@ -2180,16 +2206,17 @@
           [mKey]: {
             monthKey: mKey,
             workGoals: [
-              { id: uuidv4(), title: "오거나이저 핵심 기능 점검 및 활용", isCompleted: false },
-              { id: uuidv4(), title: "연간·월간 프로젝트 마일스톤 수립", isCompleted: true }
+              { id: seedUuid(9), title: "오거나이저 핵심 기능 점검 및 활용", isCompleted: false, updatedAt: seedIso },
+              { id: seedUuid(10), title: "연간·월간 프로젝트 마일스톤 수립", isCompleted: true, updatedAt: seedIso }
             ],
             personalGoals: [
-              { id: uuidv4(), title: "주 3회 유산소 및 코어 운동 유지", isCompleted: false },
-              { id: uuidv4(), title: "이달의 도서 2권 완독 및 서평 기록", isCompleted: false }
+              { id: seedUuid(11), title: "주 3회 유산소 및 코어 운동 유지", isCompleted: false, updatedAt: seedIso },
+              { id: seedUuid(12), title: "이달의 도서 2권 완독 및 서평 기록", isCompleted: false, updatedAt: seedIso }
             ],
-            masterNote: "2016년 12월 ~ 2027년 12월 전체 기간을 상단 연·월 선택기로 즉시 이동할 수 있습니다.",
+            masterNote: `${SUPPORTED_KO_RANGE_LABEL} 전체 기간을 상단 연·월 선택기로 즉시 이동할 수 있습니다.`,
             drawingData: null,
-            updatedAt: now
+            drawingUpdatedAt: null,
+            updatedAt: seedIso
           }
         },
         weeklyPlans: {
@@ -2200,19 +2227,19 @@
             sharpenHeart: "가족·동료에게 먼저 감사 표현하기",
             sharpenSoul: "주말 저녁 한 주 돌아보기 & 명상",
             roleGoals: [
-              { id: uuidv4(), roleName: "전문가 / 리더", goalText: "핵심 프로젝트 주간 목표 완수", isCompleted: false },
-              { id: uuidv4(), roleName: "가족 구성원", goalText: "주말 저녁 함께 식사하며 대화 나누기", isCompleted: false },
-              { id: uuidv4(), roleName: "나 자신", goalText: "매일 밤 디지털 디톡스 30분 실천", isCompleted: false }
+              { id: seedUuid(13), roleName: "전문가 / 리더", goalText: "핵심 프로젝트 주간 목표 완수", isCompleted: false, updatedAt: seedIso },
+              { id: seedUuid(14), roleName: "가족 구성원", goalText: "주말 저녁 함께 식사하며 대화 나누기", isCompleted: false, updatedAt: seedIso },
+              { id: seedUuid(15), roleName: "나 자신", goalText: "매일 밤 디지털 디톡스 30분 실천", isCompleted: false, updatedAt: seedIso }
             ],
             weeklyNotes: "시계가 아닌 나침반에 맞춘 한 주 보내기",
-            updatedAt: now
+            updatedAt: seedIso
           }
         },
         deletedSubPageIDs: {},
         ledgerEntriesByDate: {
           [tKey]: [
             {
-              id: uuidv4(),
+              id: seedUuid(16),
               dateKey: tKey,
               timeString: "08:45",
               amount: 6500,
@@ -2222,10 +2249,10 @@
               entryType: "expense",
               rawMessage: "[Web발신] 신한카드 승인 6,500원 스타벅스 광화문점",
               memo: "모닝 커피",
-              updatedAt: now
+              updatedAt: seedIso
             },
             {
-              id: uuidv4(),
+              id: seedUuid(17),
               dateKey: tKey,
               timeString: "12:30",
               amount: 13000,
@@ -2235,13 +2262,16 @@
               entryType: "expense",
               rawMessage: "[Web발신] KB국민카드 승인 13,000원 광화문 정식당",
               memo: "점심 식사",
-              updatedAt: now
+              updatedAt: seedIso
             }
           ]
         },
         deletedLedgerIDs: {},
+        deletedTaskIDs: {},
+        deletedAppointmentIDs: {},
+        deletedGoalIDs: {},
         merchantCategoryRules: {},
-        lastModified: now
+        lastModified: seedIso
       };
     }
 
@@ -2258,7 +2288,7 @@
         const clean = list
           .filter(it => it && typeof it === "object" && Number(it.amount) > 0)
           .map(it => ({
-            id: typeof it.id === "string" && it.id ? it.id : uuidv4(),
+            id: typeof it.id === "string" && it.id ? normId(it.id) : uuidv4(),
             dateKey: typeof it.dateKey === "string" && it.dateKey ? it.dateKey : (dKey || fallbackKey),
             timeString: typeof it.timeString === "string" && it.timeString ? it.timeString : "12:00",
             amount: Math.round(Number(it.amount) || 0),
@@ -2286,7 +2316,7 @@
         }
       }
       return {
-        schemaVersion: Math.max(2, Number(raw.schemaVersion) || 1),
+        schemaVersion: Math.max(3, Number(raw.schemaVersion) || 1),
         missionProfile: {
           binderTitle: typeof mp.binderTitle === "string" ? mp.binderTitle : base.missionProfile.binderTitle,
           missionStatement: typeof mp.missionStatement === "string" ? mp.missionStatement : base.missionProfile.missionStatement,
@@ -2303,59 +2333,199 @@
         subPagesByDate: raw.subPagesByDate && typeof raw.subPagesByDate === "object" ? raw.subPagesByDate : {},
         monthlyPlans: raw.monthlyPlans && typeof raw.monthlyPlans === "object" ? raw.monthlyPlans : {},
         weeklyPlans: raw.weeklyPlans && typeof raw.weeklyPlans === "object" ? raw.weeklyPlans : {},
-        deletedSubPageIDs: raw.deletedSubPageIDs && typeof raw.deletedSubPageIDs === "object" ? raw.deletedSubPageIDs : {},
+        deletedSubPageIDs: normalizeTombstoneMap(raw.deletedSubPageIDs),
         ledgerEntriesByDate: normalizeLedgerMap(raw.ledgerEntriesByDate, dateKey(anchorDate)),
-        deletedLedgerIDs: raw.deletedLedgerIDs && typeof raw.deletedLedgerIDs === "object" ? raw.deletedLedgerIDs : {},
+        deletedLedgerIDs: normalizeTombstoneMap(raw.deletedLedgerIDs),
+        deletedTaskIDs: normalizeTombstoneMap(raw.deletedTaskIDs),
+        deletedAppointmentIDs: normalizeTombstoneMap(raw.deletedAppointmentIDs),
+        deletedGoalIDs: normalizeTombstoneMap(raw.deletedGoalIDs),
         merchantCategoryRules: cleanRules,
         lastModified: raw.lastModified || isoNow()
       };
+    }
+
+    function mergeTombstoneMaps(lhsMap, rhsMap) {
+      const combined = normalizeTombstoneMap(lhsMap);
+      for (const [id, delIso] of Object.entries(normalizeTombstoneMap(rhsMap))) {
+        if (!combined[id] || tsVal(delIso) > tsVal(combined[id])) {
+          combined[id] = delIso;
+        }
+      }
+      return combined;
+    }
+
+    function mergeTasksList(localList, remoteList, deletedTasksMap) {
+      const byId = new Map();
+      for (const t of (Array.isArray(localList) ? localList : [])) {
+        if (!t || typeof t !== "object") continue;
+        const k = normId(t.id);
+        if (k) byId.set(k, { ...t, id: k });
+      }
+      for (const t of (Array.isArray(remoteList) ? remoteList : [])) {
+        if (!t || typeof t !== "object") continue;
+        const k = normId(t.id);
+        if (!k) continue;
+        const ex = byId.get(k);
+        if (!ex || tsVal(t.updatedAt) > tsVal(ex.updatedAt)) {
+          byId.set(k, { ...t, id: k });
+        }
+      }
+      const filtered = Array.from(byId.values()).filter(t => {
+        const delT = deletedTasksMap[normId(t.id)];
+        return !delT || tsVal(t.updatedAt) > tsVal(delT);
+      });
+      sortTasks(filtered);
+      return filtered;
+    }
+
+    function mergeAppointmentsList(localList, remoteList, deletedApptsMap) {
+      const byId = new Map();
+      for (const a of (Array.isArray(localList) ? localList : [])) {
+        if (!a || typeof a !== "object") continue;
+        const k = normId(a.id);
+        if (k) byId.set(k, { ...a, id: k });
+      }
+      for (const a of (Array.isArray(remoteList) ? remoteList : [])) {
+        if (!a || typeof a !== "object") continue;
+        const k = normId(a.id);
+        if (!k) continue;
+        const ex = byId.get(k);
+        if (!ex || tsVal(a.updatedAt) > tsVal(ex.updatedAt)) {
+          byId.set(k, { ...a, id: k });
+        }
+      }
+      const filtered = Array.from(byId.values()).filter(a => {
+        const delT = deletedApptsMap[normId(a.id)];
+        return !delT || tsVal(a.updatedAt) > tsVal(delT);
+      });
+      sortAppointments(filtered);
+      return filtered;
+    }
+
+    function mergeGoalsList(localList, remoteList, deletedGoalsMap) {
+      const order = [];
+      const byId = new Map();
+      for (const g of (Array.isArray(localList) ? localList : [])) {
+        if (!g || typeof g !== "object") continue;
+        const k = normId(g.id);
+        if (!k) continue;
+        order.push(k);
+        byId.set(k, { ...g, id: k });
+      }
+      for (const g of (Array.isArray(remoteList) ? remoteList : [])) {
+        if (!g || typeof g !== "object") continue;
+        const k = normId(g.id);
+        if (!k) continue;
+        const ex = byId.get(k);
+        if (!ex) {
+          order.push(k);
+          byId.set(k, { ...g, id: k });
+        } else if (tsVal(g.updatedAt) > tsVal(ex.updatedAt)) {
+          byId.set(k, { ...g, id: k });
+        }
+      }
+      return order.map(k => byId.get(k)).filter(g => {
+        if (!g) return false;
+        const delT = deletedGoalsMap[normId(g.id)];
+        return !delT || tsVal(g.updatedAt) > tsVal(delT);
+      });
     }
 
     function mergeDatabases(localRaw, remoteRaw) {
       const anchor = clampDate(new Date());
       const local = normalizeDatabase(localRaw, anchor);
       const remote = normalizeDatabase(remoteRaw, anchor);
+
+      // Starter Seed Protection (C1): never let an unmodified 1970 seed pollute/overwrite real user backup
+      if (tsVal(local.lastModified) <= 0 && tsVal(remote.lastModified) > 0) {
+        return JSON.parse(JSON.stringify(remote));
+      }
+      if (tsVal(remote.lastModified) <= 0 && tsVal(local.lastModified) > 0) {
+        return JSON.parse(JSON.stringify(local));
+      }
+
       const res = JSON.parse(JSON.stringify(local));
+      res.schemaVersion = Math.max(local.schemaVersion || 3, remote.schemaVersion || 3, 3);
 
       if (tsVal(remote.missionProfile.updatedAt) > tsVal(local.missionProfile.updatedAt)) {
         res.missionProfile = remote.missionProfile;
       }
 
-      const combinedDeleted = { ...local.deletedSubPageIDs };
-      for (const [id, delIso] of Object.entries(remote.deletedSubPageIDs)) {
-        if (!combinedDeleted[id] || tsVal(delIso) > tsVal(combinedDeleted[id])) {
-          combinedDeleted[id] = delIso;
-        }
-      }
-      res.deletedSubPageIDs = combinedDeleted;
+      const combinedDeletedSubs = mergeTombstoneMaps(local.deletedSubPageIDs, remote.deletedSubPageIDs);
+      const combinedDeletedLedger = mergeTombstoneMaps(local.deletedLedgerIDs, remote.deletedLedgerIDs);
+      const combinedDeletedTasks = mergeTombstoneMaps(local.deletedTaskIDs, remote.deletedTaskIDs);
+      const combinedDeletedAppts = mergeTombstoneMaps(local.deletedAppointmentIDs, remote.deletedAppointmentIDs);
+      const combinedDeletedGoals = mergeTombstoneMaps(local.deletedGoalIDs, remote.deletedGoalIDs);
 
-      const combinedDeletedLedger = { ...local.deletedLedgerIDs };
-      for (const [id, delIso] of Object.entries(remote.deletedLedgerIDs || {})) {
-        if (!combinedDeletedLedger[id] || tsVal(delIso) > tsVal(combinedDeletedLedger[id])) {
-          combinedDeletedLedger[id] = delIso;
-        }
-      }
+      res.deletedSubPageIDs = combinedDeletedSubs;
       res.deletedLedgerIDs = combinedDeletedLedger;
+      res.deletedTaskIDs = combinedDeletedTasks;
+      res.deletedAppointmentIDs = combinedDeletedAppts;
+      res.deletedGoalIDs = combinedDeletedGoals;
 
+      // Merge DailyPlans per-task, per-appointment, and independent drawing/webStrokes timestamps
       const allDateKeys = new Set([...Object.keys(local.dailyPlans), ...Object.keys(remote.dailyPlans)]);
       res.dailyPlans = {};
       for (const k of allDateKeys) {
         const l = local.dailyPlans[k], r = remote.dailyPlans[k];
-        if (l && r) res.dailyPlans[k] = tsVal(r.updatedAt) > tsVal(l.updatedAt) ? r : l;
-        else res.dailyPlans[k] = l || r;
+        if (l && r) {
+          const primary = tsVal(r.updatedAt) > tsVal(l.updatedAt) ? r : l;
+          const locRecIso = l.recordDrawingUpdatedAt || (l.recordDrawingData ? l.updatedAt : "");
+          const remRecIso = r.recordDrawingUpdatedAt || (r.recordDrawingData ? r.updatedAt : "");
+          const useRemRec = tsVal(remRecIso) > tsVal(locRecIso);
+
+          const locLeftIso = l.leftOverlayDrawingUpdatedAt || (l.leftOverlayDrawingData ? l.updatedAt : "");
+          const remLeftIso = r.leftOverlayDrawingUpdatedAt || (r.leftOverlayDrawingData ? r.updatedAt : "");
+          const useRemLeft = tsVal(remLeftIso) > tsVal(locLeftIso);
+
+          const locWebIso = l.webStrokesUpdatedAt || ((Array.isArray(l.webStrokes) && l.webStrokes.length > 0) ? l.updatedAt : "");
+          const remWebIso = r.webStrokesUpdatedAt || ((Array.isArray(r.webStrokes) && r.webStrokes.length > 0) ? r.updatedAt : "");
+          const useRemWeb = tsVal(remWebIso) > tsVal(locWebIso);
+
+          res.dailyPlans[k] = {
+            dateKey: k,
+            compassFocus: primary.compassFocus || "",
+            tasks: mergeTasksList(l.tasks, r.tasks, combinedDeletedTasks),
+            appointments: mergeAppointmentsList(l.appointments, r.appointments, combinedDeletedAppts),
+            dailyRecordText: primary.dailyRecordText || "",
+            dailyReflection: primary.dailyReflection || "",
+            recordTemplate: primary.recordTemplate || "ruled",
+            recordDrawingData: useRemRec ? (r.recordDrawingData || null) : (l.recordDrawingData || null),
+            leftOverlayDrawingData: useRemLeft ? (r.leftOverlayDrawingData || null) : (l.leftOverlayDrawingData || null),
+            recordDrawingUpdatedAt: (useRemRec ? remRecIso : locRecIso) || null,
+            leftOverlayDrawingUpdatedAt: (useRemLeft ? remLeftIso : locLeftIso) || null,
+            webStrokes: useRemWeb ? (Array.isArray(r.webStrokes) ? r.webStrokes : []) : (Array.isArray(l.webStrokes) ? l.webStrokes : []),
+            webStrokesUpdatedAt: (useRemWeb ? remWebIso : locWebIso) || null,
+            updatedAt: tsVal(r.updatedAt) > tsVal(l.updatedAt) ? r.updatedAt : l.updatedAt
+          };
+        } else {
+          const single = l || r;
+          res.dailyPlans[k] = {
+            ...single,
+            tasks: mergeTasksList(single.tasks, [], combinedDeletedTasks),
+            appointments: mergeAppointmentsList(single.appointments, [], combinedDeletedAppts)
+          };
+        }
       }
 
       const allSubKeys = new Set([...Object.keys(local.subPagesByDate), ...Object.keys(remote.subPagesByDate)]);
       res.subPagesByDate = {};
       for (const k of allSubKeys) {
         const byId = new Map();
-        for (const p of (local.subPagesByDate[k] || [])) byId.set(p.id, p);
+        for (const p of (local.subPagesByDate[k] || [])) {
+          if (!p || typeof p !== "object") continue;
+          const pk = normId(p.id);
+          if (pk) byId.set(pk, { ...p, id: pk });
+        }
         for (const p of (remote.subPagesByDate[k] || [])) {
-          const ex = byId.get(p.id);
-          if (!ex || tsVal(p.updatedAt) > tsVal(ex.updatedAt)) byId.set(p.id, p);
+          if (!p || typeof p !== "object") continue;
+          const pk = normId(p.id);
+          if (!pk) continue;
+          const ex = byId.get(pk);
+          if (!ex || tsVal(p.updatedAt) > tsVal(ex.updatedAt)) byId.set(pk, { ...p, id: pk });
         }
         const filtered = Array.from(byId.values()).filter(p => {
-          const delT = combinedDeleted[p.id];
+          const delT = combinedDeletedSubs[normId(p.id)];
           return !delT || tsVal(p.updatedAt) > tsVal(delT);
         }).sort((a, b) => (a.pageOrder !== b.pageOrder ? a.pageOrder - b.pageOrder : tsVal(a.createdAt) - tsVal(b.createdAt)));
         if (filtered.length > 0) res.subPagesByDate[k] = filtered;
@@ -2368,13 +2538,20 @@
       res.ledgerEntriesByDate = {};
       for (const k of allLedgerKeys) {
         const byId = new Map();
-        for (const item of (local.ledgerEntriesByDate[k] || [])) byId.set(item.id, item);
+        for (const item of (local.ledgerEntriesByDate[k] || [])) {
+          if (!item || typeof item !== "object") continue;
+          const ik = normId(item.id);
+          if (ik) byId.set(ik, { ...item, id: ik });
+        }
         for (const item of (remote.ledgerEntriesByDate[k] || [])) {
-          const ex = byId.get(item.id);
-          if (!ex || tsVal(item.updatedAt) > tsVal(ex.updatedAt)) byId.set(item.id, item);
+          if (!item || typeof item !== "object") continue;
+          const ik = normId(item.id);
+          if (!ik) continue;
+          const ex = byId.get(ik);
+          if (!ex || tsVal(item.updatedAt) > tsVal(ex.updatedAt)) byId.set(ik, { ...item, id: ik });
         }
         const filtered = Array.from(byId.values()).filter(item => {
-          const delT = combinedDeletedLedger[item.id];
+          const delT = combinedDeletedLedger[normId(item.id)];
           return !delT || tsVal(item.updatedAt) > tsVal(delT);
         }).sort((a, b) => String(a.timeString || "").localeCompare(String(b.timeString || "")));
         if (filtered.length > 0) res.ledgerEntriesByDate[k] = filtered;
@@ -2389,16 +2566,53 @@
       res.monthlyPlans = {};
       for (const k of allMonthKeys) {
         const l = local.monthlyPlans[k], r = remote.monthlyPlans[k];
-        if (l && r) res.monthlyPlans[k] = tsVal(r.updatedAt) > tsVal(l.updatedAt) ? r : l;
-        else res.monthlyPlans[k] = l || r;
+        if (l && r) {
+          const primary = tsVal(r.updatedAt) > tsVal(l.updatedAt) ? r : l;
+          const locDrawIso = l.drawingUpdatedAt || (l.drawingData ? l.updatedAt : "");
+          const remDrawIso = r.drawingUpdatedAt || (r.drawingData ? r.updatedAt : "");
+          const useRemDraw = tsVal(remDrawIso) > tsVal(locDrawIso);
+          res.monthlyPlans[k] = {
+            monthKey: k,
+            workGoals: mergeGoalsList(l.workGoals, r.workGoals, combinedDeletedGoals),
+            personalGoals: mergeGoalsList(l.personalGoals, r.personalGoals, combinedDeletedGoals),
+            masterNote: primary.masterNote || "",
+            drawingData: useRemDraw ? (r.drawingData || null) : (l.drawingData || null),
+            drawingUpdatedAt: (useRemDraw ? remDrawIso : locDrawIso) || null,
+            updatedAt: primary.updatedAt
+          };
+        } else {
+          const single = l || r;
+          res.monthlyPlans[k] = {
+            ...single,
+            workGoals: mergeGoalsList(single.workGoals, [], combinedDeletedGoals),
+            personalGoals: mergeGoalsList(single.personalGoals, [], combinedDeletedGoals)
+          };
+        }
       }
 
       const allWeekKeys = new Set([...Object.keys(local.weeklyPlans), ...Object.keys(remote.weeklyPlans)]);
       res.weeklyPlans = {};
       for (const k of allWeekKeys) {
         const l = local.weeklyPlans[k], r = remote.weeklyPlans[k];
-        if (l && r) res.weeklyPlans[k] = tsVal(r.updatedAt) > tsVal(l.updatedAt) ? r : l;
-        else res.weeklyPlans[k] = l || r;
+        if (l && r) {
+          const primary = tsVal(r.updatedAt) > tsVal(l.updatedAt) ? r : l;
+          res.weeklyPlans[k] = {
+            weekStartKey: k,
+            sharpenBody: primary.sharpenBody || "",
+            sharpenMind: primary.sharpenMind || "",
+            sharpenHeart: primary.sharpenHeart || "",
+            sharpenSoul: primary.sharpenSoul || "",
+            roleGoals: mergeGoalsList(l.roleGoals, r.roleGoals, combinedDeletedGoals),
+            weeklyNotes: primary.weeklyNotes || "",
+            updatedAt: primary.updatedAt
+          };
+        } else {
+          const single = l || r;
+          res.weeklyPlans[k] = {
+            ...single,
+            roleGoals: mergeGoalsList(single.roleGoals, [], combinedDeletedGoals)
+          };
+        }
       }
 
       res.lastModified = tsVal(remote.lastModified) > tsVal(local.lastModified) ? remote.lastModified : local.lastModified;
@@ -2694,7 +2908,10 @@
           recordTemplate: "ruled",
           recordDrawingData: null,
           leftOverlayDrawingData: null,
+          recordDrawingUpdatedAt: null,
+          leftOverlayDrawingUpdatedAt: null,
           webStrokes: [],
+          webStrokesUpdatedAt: null,
           updatedAt: isoNow()
         };
       }
@@ -2715,7 +2932,7 @@
     function ensureMonthlyPlan(mKey) {
       if (!state.database.monthlyPlans[mKey]) {
         state.database.monthlyPlans[mKey] = {
-          monthKey: mKey, workGoals: [], personalGoals: [], masterNote: "", drawingData: null, updatedAt: isoNow()
+          monthKey: mKey, workGoals: [], personalGoals: [], masterNote: "", drawingData: null, drawingUpdatedAt: null, updatedAt: isoNow()
         };
       }
       return state.database.monthlyPlans[mKey];
@@ -2723,8 +2940,12 @@
 
     function ensureWeeklyPlan(wKey) {
       if (!state.database.weeklyPlans[wKey]) {
-        const defaultRoles = (state.database.missionProfile.lifeRoles || []).slice(0, 3).map(r => ({
-          id: uuidv4(), roleName: r.roleTitle, goalText: "", isCompleted: false
+        const defaultRoles = (state.database.missionProfile.lifeRoles || []).slice(0, 3).map((r, idx) => ({
+          id: `00000000-0000-4000-8000-${String(301 + idx).padStart(12, "0")}`,
+          roleName: r.roleTitle,
+          goalText: "",
+          isCompleted: false,
+          updatedAt: "1970-01-01T00:00:00Z"
         }));
         state.database.weeklyPlans[wKey] = {
           weekStartKey: wKey, sharpenBody: "", sharpenMind: "", sharpenHeart: "", sharpenSoul: "",
@@ -2768,7 +2989,7 @@
         state.activeSubPageId = null;
         renderApp();
       } else {
-        showToast("지원 기간의 마지막 날짜(2027.12.31)입니다.");
+        showToast(`지원 기간의 마지막 날짜(${MAX_YEAR}.12.31)입니다.`);
       }
     }
 
@@ -2812,7 +3033,7 @@
       const nextDate = addingDays(1, srcDate);
       const nextKey = dateKey(nextDate);
       if (nextKey === fromKey) {
-        showToast("마지막 날짜(2027.12.31) 이후로는 이월할 수 없습니다.");
+        showToast(`마지막 날짜(${MAX_YEAR}.12.31) 이후로는 이월할 수 없습니다.`);
         return;
       }
       const srcPlan = ensureDailyPlan(fromKey);
@@ -2855,7 +3076,7 @@
       const nextDate = addingDays(1, srcDate);
       const nextKey = dateKey(nextDate);
       if (nextKey === fromKey) {
-        showToast("마지막 날짜(2027.12.31) 이후로는 이월할 수 없습니다.");
+        showToast(`마지막 날짜(${MAX_YEAR}.12.31) 이후로는 이월할 수 없습니다.`);
         return;
       }
       const srcPlan = ensureDailyPlan(fromKey);
@@ -3404,7 +3625,7 @@
       showToast("Google 계정 연결을 해제했습니다.");
     }
 
-    /* ================= 8.85 🌐 v1.9 Google Ecosystem Sync Hub (Drive · Calendar · Tasks) ================= */
+    /* ================= 8.85 🌐 v2.0 Google Ecosystem Sync Hub (Drive · Calendar · Tasks) ================= */
     function requireGoogleTokenOrPrompt(featureLabel) {
       const token = getValidGoogleAccessTokenWeb();
       if (token) return token;
@@ -4711,7 +4932,7 @@
       const lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//ChronoBinder//Hybrid Organizer v1.9//KO",
+        "PRODID:-//ChronoBinder//Hybrid Organizer v2.0//KO",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         "X-WR-CALNAME:ChronoBinder 바인더 일정·할일",
@@ -5194,7 +5415,7 @@
       }
     }
 
-    /* ================= 7.6 v1.9 Live Widget Studio, Galaxy AppWidget Sync & Scriptable Bridge ================= */
+    /* ================= 7.6 v2.0 Live Widget Studio, Galaxy AppWidget Sync & Scriptable Bridge ================= */
     function getTodayWidgetDate() {
       return clampDate(new Date());
     }
@@ -5699,8 +5920,10 @@
             return {
               strokes: found.webStrokes,
               setStrokes(next) {
+                const ts = isoNow();
                 found.webStrokes = next;
-                found.updatedAt = isoNow();
+                found.webStrokesUpdatedAt = ts;
+                found.updatedAt = ts;
                 scheduleSaveDatabase();
               }
             };
@@ -5713,8 +5936,10 @@
       return {
         strokes: plan.webStrokes,
         setStrokes(next) {
+          const ts = isoNow();
           plan.webStrokes = next;
-          plan.updatedAt = isoNow();
+          plan.webStrokesUpdatedAt = ts;
+          plan.updatedAt = ts;
           scheduleSaveDatabase();
         }
       };
@@ -6792,7 +7017,7 @@
               ${y}년 ${m}월 ▾
             </button>
             <button class="day-jump-btn" data-action="shift-month" data-delta="1" title="다음 달">›</button>
-            <span style="margin-left:auto;font-size:11.5px;color:var(--ink-secondary);">지원 기간: 2016.12 ~ 2027.12</span>
+            <span style="margin-left:auto;font-size:11.5px;color:var(--ink-secondary);">지원 기간: ${SUPPORTED_RANGE_LABEL}</span>
           </div>
 
           <div class="month-grid-head" style="margin-bottom:4px;flex-shrink:0;">
@@ -7073,7 +7298,7 @@
         <div class="panel-card" style="margin-bottom:12px;">
           <div style="font-size:13px;font-weight:800;margin-bottom:8px;">✍️ 수동 내역 빠른 추가</div>
           <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-            <input type="date" id="ledger-add-date" class="select-compact" value="${esc(dKey)}" min="2016-12-01" max="2027-12-31" aria-label="거래 날짜">
+            <input type="date" id="ledger-add-date" class="select-compact" value="${esc(dKey)}" min="2016-12-01" max="${MAX_YEAR}-12-31" aria-label="거래 날짜">
             <input type="time" id="ledger-add-time" class="select-compact" value="12:00" aria-label="거래 시각">
             <select id="ledger-add-type" class="select-compact" aria-label="수입 지출 이체 구분">
               ${LEDGER_ENTRY_TYPES.map(t => `<option value="${t.id}">${t.symbol} ${t.label}</option>`).join("")}
@@ -7497,7 +7722,7 @@
             <div class="panel-card">
               <div style="font-size:14px;font-weight:800;margin-bottom:8px;">💾 로컬 · 클라우드 파일(.json) 백업 내보내기 / 불러오기</div>
               <p style="font-size:12.5px;color:var(--ink-secondary);margin:0 0 10px;line-height:1.5;">
-                모든 기록(2016.12~2027.12 일간 업무·일정·S Pen/펜슬 필기·서브페이지·스마트 가계부·월간·주간·사명서)은 기기 내 <strong>IndexedDB</strong>에 자동 저장되며, <code>.json</code> 파일 하나로 갤럭시 탭 ↔ 스마트폰 ↔ iPad ↔ PC 간 완벽히 호환됩니다.
+                모든 기록(${SUPPORTED_RANGE_LABEL} 일간 업무·일정·S Pen/펜슬 필기·서브페이지·스마트 가계부·월간·주간·사명서)은 기기 내 <strong>IndexedDB</strong>에 자동 저장되며, <code>.json</code> 파일 하나로 갤럭시 탭 ↔ 스마트폰 ↔ iPad ↔ PC 간 완벽히 호환됩니다.
               </p>
               <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
                 <button class="icon-add-btn" style="padding:0 14px;height:40px;" data-action="export-json-download">
@@ -8087,7 +8312,7 @@
         <div class="modal-backdrop center" data-backdrop-close="1">
           <div class="sheet-panel" role="dialog" aria-label="연월 빠른 이동">
             <div class="sheet-header">
-              <div class="sheet-title">연·월 빠른 이동 (2016.12 ~ 2027.12)</div>
+              <div class="sheet-title">연·월 빠른 이동 (${SUPPORTED_RANGE_LABEL})</div>
               <button class="tool-chip" data-action="close-modal">닫기</button>
             </div>
             <div class="sheet-body">
@@ -8216,7 +8441,7 @@
     function computeSearchResultsInnerHtml() {
       const q = (state.searchQuery || "").trim().toLowerCase();
       if (!q) {
-        return `<div style="font-size:12.5px;color:var(--ink-secondary);text-align:center;padding:20px 0;">검색어를 입력하면 2016년 12월 ~ 2027년 12월 전체 업무·일정·서브노트·가계부 기록에서 즉시 찾습니다.</div>`;
+        return `<div style="font-size:12.5px;color:var(--ink-secondary);text-align:center;padding:20px 0;">검색어를 입력하면 ${SUPPORTED_KO_RANGE_LABEL} 전체 업무·일정·서브노트·가계부 기록에서 즉시 찾습니다.</div>`;
       }
       const hits = [];
       for (const [dKey, dp] of Object.entries(state.database.dailyPlans)) {
@@ -8325,7 +8550,7 @@
       const summaryLine = `
         <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--ink-secondary);margin-bottom:8px;">
           <span>조건 일치 <strong>${filtered.length}건</strong> (전체 ${all.length}건 · 미완료 ${incompleteTotal}건)</span>
-          <span>2016.12 ~ 2027.12 통합</span>
+          <span>${SUPPORTED_RANGE_LABEL} 통합</span>
         </div>
       `;
 
@@ -8372,7 +8597,7 @@
       let tabContent = "";
       if (state.archiveTab === "search") {
         tabContent = `
-          <input type="search" id="global-search-input" class="text-input" style="width:100%;margin-bottom:12px;" value="${esc(state.searchQuery)}" placeholder="업무, 일정, 서브노트, 가계부 가맹점, 월간/주간 키워드 검색 (2016.12~2027.12)..." data-input-action="update-search-query">
+          <input type="search" id="global-search-input" class="text-input" style="width:100%;margin-bottom:12px;" value="${esc(state.searchQuery)}" placeholder="업무, 일정, 서브노트, 가계부 가맹점, 월간/주간 키워드 검색 (${SUPPORTED_RANGE_LABEL})..." data-input-action="update-search-query">
           <div id="search-results-box">
             ${computeSearchResultsInnerHtml()}
           </div>
@@ -9641,7 +9866,12 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
 
         case "delete-task": {
           const plan = ensureDailyPlan(btn.dataset.dateKey);
-          plan.tasks = plan.tasks.filter(x => x.id !== btn.dataset.taskId);
+          const delKey = normId(btn.dataset.taskId);
+          plan.tasks = plan.tasks.filter(x => normId(x.id) !== delKey);
+          if (delKey) {
+            if (!state.database.deletedTaskIDs) state.database.deletedTaskIDs = {};
+            state.database.deletedTaskIDs[delKey] = isoNow();
+          }
           plan.updatedAt = isoNow();
           scheduleSaveDatabase();
           renderApp();
@@ -9654,7 +9884,7 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
 
         case "toggle-appt-star": {
           const plan = ensureDailyPlan(btn.dataset.dateKey);
-          const a = plan.appointments.find(x => x.id === btn.dataset.apptId);
+          const a = plan.appointments.find(x => normId(x.id) === normId(btn.dataset.apptId));
           if (a) {
             a.isHighlighted = !a.isHighlighted;
             a.updatedAt = isoNow();
@@ -9673,7 +9903,7 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
 
         case "save-edit-appt": {
           const plan = ensureDailyPlan(btn.dataset.dateKey);
-          const a = plan.appointments.find(x => x.id === btn.dataset.apptId);
+          const a = plan.appointments.find(x => normId(x.id) === normId(btn.dataset.apptId));
           if (a) {
             a.startHour = Number(document.getElementById("edit-appt-hour").value);
             a.startMinute = Number(document.getElementById("edit-appt-min").value);
@@ -9693,7 +9923,12 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
 
         case "delete-appt": {
           const plan = ensureDailyPlan(btn.dataset.dateKey);
-          plan.appointments = plan.appointments.filter(x => x.id !== btn.dataset.apptId);
+          const delKey = normId(btn.dataset.apptId);
+          plan.appointments = plan.appointments.filter(x => normId(x.id) !== delKey);
+          if (delKey) {
+            if (!state.database.deletedAppointmentIDs) state.database.deletedAppointmentIDs = {};
+            state.database.deletedAppointmentIDs[delKey] = isoNow();
+          }
           plan.updatedAt = isoNow();
           scheduleSaveDatabase();
           renderApp();
@@ -9832,8 +10067,9 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
           if (!inp || !inp.value.trim()) break;
           const mp = ensureMonthlyPlan(currentMonthKey());
           const arr = isWork ? mp.workGoals : mp.personalGoals;
-          arr.push({ id: uuidv4(), title: inp.value.trim(), isCompleted: false });
-          mp.updatedAt = isoNow();
+          const nowTs = isoNow();
+          arr.push({ id: uuidv4(), title: inp.value.trim(), isCompleted: false, updatedAt: nowTs });
+          mp.updatedAt = nowTs;
           inp.value = "";
           scheduleSaveDatabase();
           renderApp();
@@ -9844,10 +10080,12 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
           const isWork = btn.dataset.work === "1";
           const mp = ensureMonthlyPlan(currentMonthKey());
           const arr = isWork ? mp.workGoals : mp.personalGoals;
-          const g = arr.find(x => x.id === btn.dataset.goalId);
+          const g = arr.find(x => normId(x.id) === normId(btn.dataset.goalId));
           if (g) {
+            const nowTs = isoNow();
             g.isCompleted = !g.isCompleted;
-            mp.updatedAt = isoNow();
+            g.updatedAt = nowTs;
+            mp.updatedAt = nowTs;
             scheduleSaveDatabase();
             renderApp();
           }
@@ -9857,8 +10095,13 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
         case "del-month-goal": {
           const isWork = btn.dataset.work === "1";
           const mp = ensureMonthlyPlan(currentMonthKey());
-          if (isWork) mp.workGoals = mp.workGoals.filter(x => x.id !== btn.dataset.goalId);
-          else mp.personalGoals = mp.personalGoals.filter(x => x.id !== btn.dataset.goalId);
+          const delKey = normId(btn.dataset.goalId);
+          if (isWork) mp.workGoals = mp.workGoals.filter(x => normId(x.id) !== delKey);
+          else mp.personalGoals = mp.personalGoals.filter(x => normId(x.id) !== delKey);
+          if (delKey) {
+            if (!state.database.deletedGoalIDs) state.database.deletedGoalIDs = {};
+            state.database.deletedGoalIDs[delKey] = isoNow();
+          }
           mp.updatedAt = isoNow();
           scheduleSaveDatabase();
           renderApp();
@@ -9874,13 +10117,15 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
           const gEl = document.getElementById("week-role-goal");
           if (!gEl || !gEl.value.trim()) break;
           const wp = ensureWeeklyPlan(btn.dataset.weekKey);
+          const nowTs = isoNow();
           wp.roleGoals.push({
             id: uuidv4(),
             roleName: (rEl && rEl.value.trim()) || "핵심 역할",
             goalText: gEl.value.trim(),
-            isCompleted: false
+            isCompleted: false,
+            updatedAt: nowTs
           });
-          wp.updatedAt = isoNow();
+          wp.updatedAt = nowTs;
           scheduleSaveDatabase();
           renderApp();
           break;
@@ -9888,10 +10133,12 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
 
         case "toggle-week-role": {
           const wp = ensureWeeklyPlan(btn.dataset.weekKey);
-          const rg = (wp.roleGoals || []).find(x => x.id === btn.dataset.roleId);
+          const rg = (wp.roleGoals || []).find(x => normId(x.id) === normId(btn.dataset.roleId));
           if (rg) {
+            const nowTs = isoNow();
             rg.isCompleted = !rg.isCompleted;
-            wp.updatedAt = isoNow();
+            rg.updatedAt = nowTs;
+            wp.updatedAt = nowTs;
             scheduleSaveDatabase();
             renderApp();
           }
@@ -9900,7 +10147,12 @@ AI 일정 제안: ${esc(galaxyAiDeepLink)}</div>
 
         case "del-week-role": {
           const wp = ensureWeeklyPlan(btn.dataset.weekKey);
-          wp.roleGoals = (wp.roleGoals || []).filter(x => x.id !== btn.dataset.roleId);
+          const delKey = normId(btn.dataset.roleId);
+          wp.roleGoals = (wp.roleGoals || []).filter(x => normId(x.id) !== delKey);
+          if (delKey) {
+            if (!state.database.deletedGoalIDs) state.database.deletedGoalIDs = {};
+            state.database.deletedGoalIDs[delKey] = isoNow();
+          }
           wp.updatedAt = isoNow();
           scheduleSaveDatabase();
           renderApp();
